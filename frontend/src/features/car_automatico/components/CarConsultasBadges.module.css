@@ -1,0 +1,108 @@
+/* frontend/src/features/car_automatico/components/CarConsultasBadges.module.css
+
+   Chips de consulta (BNL / PRIMI / MON).
+   Os três têm a MESMA largura, altura e cor: o que muda é só marcado x desmarcado.
+   Grid de 3 colunas iguais garante alinhamento de uma linha pra outra,
+   com ou sem o ícone de check. */
+
+.grupo {
+  --largura-chip: 64px;
+
+  display: inline-grid;
+  grid-template-columns: repeat(3, var(--largura-chip));
+  align-items: center;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid var(--borda-suave);
+  font-family: inherit;
+  font-size: 0.69rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* Desmarcado: discreto, tracejado */
+.chipInativo {
+  background: transparent;
+  color: var(--texto-secundario);
+  border-style: dashed;
+  border-color: var(--border-strong);
+}
+
+/* Marcado: borda sólida, fundo tingido, ícone de check */
+.chipAtivo {
+  background: color-mix(in srgb, var(--primary) 13%, var(--superficie-card));
+  color: var(--primary);
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+/* Versão clicável (botão) */
+.chipBotao {
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
+    opacity 0.14s ease,
+    transform 0.14s ease;
+}
+
+.chipBotao:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.chipBotao:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chipBotao:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.chipBotao.chipInativo:hover:not(:disabled) {
+  border-style: solid;
+  border-color: var(--primary);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+
+.chipBotao.chipAtivo:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 22%, var(--superficie-card));
+}
+
+@media (max-width: 640px) {
+  .grupo {
+    --largura-chip: 58px;
+
+    gap: 5px;
+  }
+
+  .chip {
+    height: 28px;
+    font-size: 0.66rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chipBotao {
+    transition: none;
+  }
+}

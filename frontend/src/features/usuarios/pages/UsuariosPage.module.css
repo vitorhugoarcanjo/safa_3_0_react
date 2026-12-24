@@ -1,0 +1,96 @@
+/* frontend/src/features/usuarios/pages/UsuariosPage.module.css
+
+   Estrutura e barra: styles/tela-consulta.module.css
+   Tabela: styles/tabela-dados.module.css
+   Badges: styles/badge.module.css
+   Aqui ficam só filtros e ações da linha. */
+
+/* ---------- Base da tela ---------- */
+.telaShell { composes: telaShell from "../../../styles/tela-consulta.module.css"; }
+.conteudoPrincipal { composes: conteudoPrincipal from "../../../styles/tela-consulta.module.css"; }
+.blocoBase { composes: blocoBase from "../../../styles/tela-consulta.module.css"; }
+.blocoResultadoTabela { composes: blocoResultadoTabela from "../../../styles/tela-consulta.module.css"; }
+.estadoGuia { composes: estadoGuia from "../../../styles/tela-consulta.module.css"; }
+.barraAcoesTela { composes: barraAcoesTela from "../../../styles/tela-consulta.module.css"; }
+.botoesAcao { composes: botoesAcao from "../../../styles/tela-consulta.module.css"; }
+.dicaBarraPilula { composes: dicaBarraPilula from "../../../styles/tela-consulta.module.css"; }
+
+/* ---------- Tabela ---------- */
+.tabelaWrap { composes: tabelaWrap from "../../../styles/tabela-dados.module.css"; }
+.tabelaAtualizando { composes: atualizando from "../../../styles/tabela-dados.module.css"; }
+.tabela { composes: tabela from "../../../styles/tabela-dados.module.css"; }
+.colActions { composes: colActions from "../../../styles/tabela-dados.module.css"; }
+.linhaInativa { composes: linhaInativa from "../../../styles/tabela-dados.module.css"; }
+.mono { composes: mono from "../../../styles/tabela-dados.module.css"; }
+.textoTruncado { composes: textoTruncado from "../../../styles/tabela-dados.module.css"; }
+.textoTruncadoLargo { composes: textoTruncadoLargo from "../../../styles/tabela-dados.module.css"; }
+
+/* ---------- Badges ---------- */
+.badge { composes: badge from "../../../styles/badge.module.css"; }
+.badgeComPonto { composes: comPonto from "../../../styles/badge.module.css"; }
+.badgeMaster { composes: tomPrimario from "../../../styles/badge.module.css"; }
+.badgeAtivo { composes: tomPrimario from "../../../styles/badge.module.css"; }
+.badgeGerente { composes: tomForte from "../../../styles/badge.module.css"; }
+.badgeUsuario { composes: tomNeutro from "../../../styles/badge.module.css"; }
+.badgeInativo { composes: tomPerigo from "../../../styles/badge.module.css"; }
+
+/* ---------- Só desta tela: filtros ---------- */
+.filtersRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.fieldGroup {
+  flex: 0 1 190px;
+  min-width: 160px;
+}
+
+.grow {
+  flex: 1 1 260px;
+  min-width: 240px;
+}
+
+/* ---------- Só desta tela: ações da linha ---------- */
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* Gatilho bloqueado: continua clicável (mostra o aviso) sem usar disabled nativo */
+.btnBloqueado {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--raio-item);
+  color: var(--texto-secundario);
+  opacity: 0.6;
+  cursor: not-allowed;
+  user-select: none;
+}
+
+.btnBloqueado:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .filtersRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .fieldGroup,
+  .grow {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+}

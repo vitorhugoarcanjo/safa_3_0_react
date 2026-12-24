@@ -1,0 +1,206 @@
+/* frontend/src/features/inicio_pos_login/pages/InicioPage.module.css
+
+   Mesmas convenções das demais telas (docs/CONVENCOES-CSS.md):
+   só tokens do theme.css, sem cor solta, sem :global, grid sem media query quando dá. */
+
+/* A área rolável é a página inteira (o mainContent do layout tem overflow hidden).
+   Usa a rolagem fina compartilhada, igual às outras telas. */
+.pagina {
+  composes: rolagemFina from "../../../styles/scroll.module.css";
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 24px;
+}
+
+/* ==========================================================================
+   Hero
+   ========================================================================== */
+.heroCard {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 26px 28px;
+  border-radius: var(--raio-card);
+  background: linear-gradient(120deg, var(--floresta-900) 0%, var(--floresta-800) 100%);
+  color: var(--texto-claro);
+  box-shadow: var(--sombra-card);
+}
+
+/* Brilho suave decorativo no canto (mesma linguagem do login) */
+.heroCard::after {
+  content: "";
+  position: absolute;
+  top: -120px;
+  right: -80px;
+  z-index: -1;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--folha-400) 26%, transparent) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--folha-400) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--folha-400) 42%, transparent);
+  color: var(--texto-claro);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.pill::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--folha-400);
+}
+
+.titulo {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.3vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.subtitulo {
+  margin: 8px 0 0;
+  max-width: 560px;
+  color: var(--texto-claro-muted);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   Módulos
+   ========================================================================== */
+.gridModulos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+}
+
+.moduloCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--raio-card);
+  background: var(--superficie-card);
+  border: 1px solid var(--borda-suave);
+  box-shadow: var(--sombra-card);
+  transition:
+    transform var(--transicao-padrao),
+    border-color var(--transicao-padrao),
+    box-shadow var(--transicao-padrao);
+}
+
+.moduloCard:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--borda-suave));
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--floresta-900) 12%, transparent);
+}
+
+.moduloTopo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.moduloIcone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--raio-item);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--superficie-sutil));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 26%, transparent);
+}
+
+.moduloTitulo {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--texto-principal);
+}
+
+.moduloDescricao {
+  flex: 1;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--texto-secundario);
+}
+
+.moduloAcao {
+  display: flex;
+}
+
+/* ==========================================================================
+   Estado vazio (perfil sem módulos liberados)
+   ========================================================================== */
+.estadoGuia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 40px 20px;
+  border-radius: var(--raio-card);
+  border: 1px dashed var(--border-strong);
+  color: var(--texto-secundario);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.estadoGuia strong {
+  font-size: 1rem;
+  color: var(--texto-principal);
+}
+
+/* ==========================================================================
+   Responsividade
+   ========================================================================== */
+@media (max-width: 600px) {
+  .heroCard {
+    padding: 20px 18px;
+  }
+
+  .moduloCard {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moduloCard {
+    transition: none;
+  }
+
+  .moduloCard:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,19 @@
+/* frontend/src/features/protocolo_primi/pages/ProtocoloPrimiPage.module.css
+
+   Estrutura, cards, resultado e barra de ações vêm da base compartilhada das telas de
+   consulta (styles/tela-consulta.module.css). Aqui ficam só as particularidades do PRIMI. */
+
+.telaShell { composes: telaShell from "../../../styles/tela-consulta.module.css"; }
+.conteudoPrincipal { composes: conteudoPrincipal from "../../../styles/tela-consulta.module.css"; }
+.blocoBase { composes: blocoBase from "../../../styles/tela-consulta.module.css"; }
+.blocoResultado { composes: blocoResultado from "../../../styles/tela-consulta.module.css"; }
+.resultadoTopo { composes: resultadoTopo from "../../../styles/tela-consulta.module.css"; }
+.estadoGuia { composes: estadoGuia from "../../../styles/tela-consulta.module.css"; }
+.textoDescricaoModal { composes: textoDescricaoModal from "../../../styles/tela-consulta.module.css"; }
+.barraAcoesTela { composes: barraAcoesTela from "../../../styles/tela-consulta.module.css"; }
+.botoesAcao { composes: botoesAcao from "../../../styles/tela-consulta.module.css"; }
+.dicaBarra { composes: dicaBarra from "../../../styles/tela-consulta.module.css"; }
+.iconeInfo { composes: iconeInfo from "../../../styles/tela-consulta.module.css"; }
+
+/* Formulário do PRIMI: 3 colunas (padrão da base), 2 no tablet, 1 no celular */
+.gradeConsulta { composes: gradeConsulta from "../../../styles/tela-consulta.module.css"; }

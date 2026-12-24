@@ -1,0 +1,36 @@
+/* frontend/src/styles/badge.module.css
+
+   Badge colorido por "tom". A cor vem da variável --tom, que pode ser definida
+   no próprio badge (classe tom*) ou herdada de um pai. Sem tom, fica neutro. */
+.badge {
+  --tom-badge: var(--tom, var(--texto-secundario));
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tom-badge) 26%, transparent);
+  background: color-mix(in srgb, var(--tom-badge) 11%, var(--superficie-card));
+  color: var(--tom-badge);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.comPonto::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.tomPrimario { --tom: var(--primary); }
+.tomPerigo { --tom: var(--danger); }
+.tomNeutro { --tom: var(--texto-secundario); }
+.tomForte { --tom: var(--texto-principal); }

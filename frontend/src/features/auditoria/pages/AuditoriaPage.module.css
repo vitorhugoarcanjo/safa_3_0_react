@@ -1,0 +1,88 @@
+/* frontend/src/features/auditoria/pages/AuditoriaPage.module.css
+
+   Estrutura e barra: styles/tela-consulta.module.css
+   Tabela: styles/tabela-dados.module.css
+   Badge: styles/badge.module.css
+   Aqui ficam só colunas, paginação e o que é da Auditoria. */
+
+.telaShell { composes: telaShell from "../../../styles/tela-consulta.module.css"; }
+.conteudoPrincipal { composes: conteudoPrincipal from "../../../styles/tela-consulta.module.css"; }
+.blocoBase { composes: blocoBase from "../../../styles/tela-consulta.module.css"; }
+.blocoResultado { composes: blocoResultado from "../../../styles/tela-consulta.module.css"; }
+.resultadoTopo { composes: resultadoTopo from "../../../styles/tela-consulta.module.css"; }
+.estadoGuia { composes: estadoGuia from "../../../styles/tela-consulta.module.css"; }
+.barraAcoesTela { composes: barraAcoesTela from "../../../styles/tela-consulta.module.css"; }
+.botoesAcao { composes: botoesAcao from "../../../styles/tela-consulta.module.css"; }
+.dicaBarra { composes: dicaBarra from "../../../styles/tela-consulta.module.css"; }
+.gradeConsulta { composes: gradeConsulta from "../../../styles/tela-consulta.module.css"; }
+
+.tabelaWrap { composes: tabelaWrap from "../../../styles/tabela-dados.module.css"; }
+.tabela { composes: tabelaFixa from "../../../styles/tabela-dados.module.css"; }
+
+.statusBadge {
+  composes: badge comPonto from "../../../styles/badge.module.css";
+  max-width: 100%;
+  overflow: hidden;
+}
+.statusOk { composes: tomPrimario from "../../../styles/badge.module.css"; }
+.statusAlerta { composes: tomPerigo from "../../../styles/badge.module.css"; }
+
+/* ---------- Só desta tela ---------- */
+.paginacaoTopo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.infoPagina {
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-principal);
+}
+
+.colData { width: 14%; }
+.colUsuario { width: 17%; }
+.colModulo { width: 14%; }
+.colAlvo { width: 16%; }
+.colDetalhes { width: 18%; }
+.colStatus { width: 14%; }
+.colAcao { width: 7%; }
+
+.tabela th.colAcao,
+.tabela td.colAcao {
+  text-align: center;
+}
+
+.textoTruncado {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .colData { width: 19%; }
+  .colUsuario { width: 21%; }
+  .colModulo { width: 17%; }
+  .colAlvo { width: 18%; }
+
+  .colDetalhes,
+  .colStatus {
+    display: none;
+  }
+
+  .colAcao { width: 25%; }
+
+  .tabela th.colAcao,
+  .tabela td.colAcao {
+    text-align: right;
+  }
+}
+
+@media (max-width: 768px) {
+  .paginacaoTopo {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

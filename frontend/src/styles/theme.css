@@ -1,0 +1,96 @@
+/* frontend/src/styles/theme.css */
+/* ============================================
+   --- Variáveis e base global SAFA ---
+   ============================================ */
+
+:root {
+  --bg-canvas: #0f2419;
+  --bg-canvas-gradient: radial-gradient(circle at 20% 15%, #1d4631 0%, #122b1e 55%, #0b1a12 100%);
+  --bg-surface: #f8fbf9;
+  --bg-surface-elevated: #ffffff;
+  --bg-subtle: #e3efe8;
+  --text-primary: #102419;
+  --text-secondary: #486354;
+  --text-muted: #6c8577;
+  --border-color: #cfe0d6;
+  --border-strong: #9cb8a8;
+  --primary: #1f6f43;
+  --primary-hover: #165432;
+  --primary-active: #103e25;
+  --primary-ring: rgba(31, 111, 67, 0.24);
+  --primary-text: #ffffff;
+  --danger: #b91c1c;
+  --danger-soft: rgba(185, 28, 28, 0.06);
+  --danger-border: rgba(185, 28, 28, 0.35);
+  --danger-ring: rgba(185, 28, 28, 0.2);
+  --warning: #b45309;
+  --info: #1d4ed8;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --footer-height: 30px;
+
+  /* Modais: fundo escuro (verde, igual ao do loading) e sombra */
+  --overlay: rgba(9, 22, 15, 0.62);
+  --sombra-modal: 0 24px 48px rgba(9, 22, 15, 0.28);
+  --z-modal: 900;
+  --z-modal-confirmacao: 950;
+
+  /* Tokens compatíveis com layout florestal e módulos */
+  --floresta-950: #091711;
+  --floresta-900: #0f241b;
+  --floresta-800: #163528;
+  --floresta-700: #1f4a37;
+  --folha-500: #2f855a;
+  --folha-400: #38a169;
+  --superficie-fundo: var(--bg-surface);
+  --superficie-card: var(--bg-surface-elevated);
+  --superficie-sutil: var(--bg-subtle);
+  --texto-principal: var(--text-primary);
+  --texto-secundario: var(--text-secondary);
+  --texto-claro: #f2f7f4;
+  --texto-claro-muted: #a7bfb3;
+  --borda-suave: var(--border-color);
+  --borda-escura: rgba(255, 255, 255, 0.08);
+  --sidebar-largura: 260px;
+  --sidebar-recolhida: 76px;
+  --topbar-mobile-altura: 58px;
+  --raio-card: var(--radius-md);
+  --raio-item: var(--radius-sm);
+  --sombra-card: 0 6px 24px rgba(15, 36, 27, 0.06);
+  --transicao-padrao: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+/* Sessão ativa temporária antes do menu/layout final */
+.session-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 36px 20px;
+}
+
+.session-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+}

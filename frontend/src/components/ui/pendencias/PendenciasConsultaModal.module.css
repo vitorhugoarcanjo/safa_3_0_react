@@ -1,0 +1,172 @@
+/* frontend/src/components/ui/pendencias/PendenciasConsultaModal.module.css */
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.blocoOrigem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color, #cfe0d6);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--bg-subtle, #f2f7f4);
+}
+
+.rotuloTopo {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary, #425b4d);
+}
+
+.listaOrigem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.linhaOrigem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.badgeCar {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: var(--bg-surface-elevated, #ffffff);
+  border: 1px solid var(--border-color, #cfe0d6);
+  color: var(--text-secondary, #425b4d);
+}
+
+.codigoCar {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary, #102419);
+  word-break: break-all;
+}
+
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cabecalhoSecao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tituloSecao {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary, #102419);
+}
+
+.contador {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--bg-subtle, #e8f0ec);
+  color: var(--text-primary, #102419);
+}
+
+.listaLinhas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.linhaDetalhe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-color, #cfe0d6);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--bg-surface-elevated, #ffffff);
+  font-size: 0.8rem;
+}
+
+.tipoLinha {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary, #425b4d);
+}
+
+.valorLinha {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary, #102419);
+  word-break: break-all;
+}
+
+.parDistancia {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.metaDistancia {
+  flex-shrink: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary, #425b4d);
+}
+
+.statusOk {
+  color: #15803d;
+}
+
+.statusNaoOk {
+  color: #b91c1c;
+}
+
+.vazioLinha {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary, #425b4d);
+}
+
+.rodapeAcoes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .linhaDetalhe {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .rodapeAcoes {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

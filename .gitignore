@@ -1,0 +1,94 @@
+# ==========================================
+# AMBIENTES, SECRETS E CONFIGURAÇÕES LOCAIS
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ==========================================
+# PYTHON / BACKEND
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+venv/
+.venv/
+env/
+ENV/
+
+# Bancos locais, GeoPackages e artefatos de runtime do backend
+backend/instance/*.db
+backend/instance/*.db-wal
+backend/instance/*.db-shm
+backend/instance/*.db-journal
+backend/instance/*.gpkg
+backend/instance/*.gpkg-wal
+backend/instance/*.gpkg-shm
+backend/logs/
+*.log
+
+# ==========================================
+# NODE / FRONTEND
+# ==========================================
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# ==========================================
+# SISTEMA OPERACIONAL E EDITORES
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# ==========================================
+# DOCUMENTAÇÃO PRIVADA / ARTEFATOS
+# ==========================================
+# Se quiser manter module-map.json versionado no repo para o deploy (Render/Contabo),
+# deixe comentado. Se preferir gerar só no CI/local, descomente a linha abaixo:
+docs/privado/architecture/module-map.json
+
+
+# ==========================================
+# BANCOS, BACKUPS E ARQUIVOS LOCAIS DO BACKEND
+# ==========================================
+
+# Ignora tudo dentro da pasta instance
+backend/instance/
+
+# Bancos de dados e arquivos auxiliares
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.gpkg
+*.gpkg-wal
+*.gpkg-shm
+
+# Arquivos compactados de bancos e backups
+*.7z
+*.zip
+*.rar
+*.tar
+*.gz
+
+# Logs
+backend/logs/
+*.log

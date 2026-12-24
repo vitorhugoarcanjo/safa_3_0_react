@@ -1,0 +1,50 @@
+/* frontend/src/styles/scroll.module.css
+   Rolagem fina "no cantinho", compartilhada por todas as telas.
+
+   Como usar (no .module.css da tela/componente):
+     .minhaArea {
+       composes: rolagemFina from "../../../styles/scroll.module.css";
+       flex: 1;
+       min-height: 0;
+     }
+
+   Como funciona: a área invade o padding do card pai (sangria) e o espaço da
+   barra é sempre reservado (scrollbar-gutter: stable). Assim a barra aparece e
+   some SEM mudar a largura do conteúdo.
+   Ajuste --scroll-sangria = padding lateral do card (20px) - ~6px de folga. */
+.rolagemFina {
+  --scroll-largura: 8px;
+  --scroll-sangria: 14px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  margin-right: calc(var(--scroll-sangria) * -1);
+  padding-right: calc(var(--scroll-sangria) - var(--scroll-largura));
+}
+
+/* Chrome / Edge / Safari */
+.rolagemFina::-webkit-scrollbar {
+  width: var(--scroll-largura);
+}
+
+.rolagemFina::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.rolagemFina::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+.rolagemFina::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* Firefox (nos demais valem as regras acima) */
+@supports not selector(::-webkit-scrollbar) {
+  .rolagemFina {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}

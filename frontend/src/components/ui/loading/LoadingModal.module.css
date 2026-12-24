@@ -1,0 +1,262 @@
+/* frontend/src/components/ui/loading/LoadingModal.module.css
+
+   Mesmas convenções do restante do sistema (docs/PADRAO-UI-SAFA.md):
+   só tokens do theme.css, sem cor solta, animação com prefers-reduced-motion.
+
+   Anti-flicker: o fundo bloqueia cliques desde o primeiro instante, mas fundo e card só
+   ficam visíveis depois de 0.12s (animation-delay). Carregamentos rápidos não "piscam". */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal-confirmacao) + 50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--overlay);
+  backdrop-filter: blur(3px);
+  animation: fundoEntra 0.28s ease 0.12s both;
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 340px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  border-radius: var(--raio-card);
+  border: 1px solid var(--borda-suave);
+  background: var(--superficie-card);
+  box-shadow: var(--sombra-modal);
+  animation: cardEntra 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+/* Halo suave atrás da marca (mesma linguagem do login e da tela inicial) */
+.card::before {
+  content: "";
+  position: absolute;
+  top: -70px;
+  left: 50%;
+  z-index: -1;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--primary) 13%, transparent) 0%,
+    transparent 70%
+  );
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Marca: anel girando em volta do ícone da árvore
+   ========================================================================== */
+.marca {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--primary);
+}
+
+/* Trilha fixa + anel animado: os dois são só um aro de 3px (máscara radial) */
+.marca::before,
+.anel {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    currentColor calc(100% - 3px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    currentColor calc(100% - 3px)
+  );
+}
+
+.marca::before {
+  background: var(--borda-suave);
+}
+
+/* Cometa: some na cauda e acende na ponta */
+.anel {
+  background: conic-gradient(from 0deg, transparent 0%, var(--primary) 100%);
+  animation: girar 0.9s linear infinite;
+}
+
+.icone {
+  animation: respirar 1.8s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Textos
+   ========================================================================== */
+.title {
+  margin: 14px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--texto-principal);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--texto-secundario);
+  text-wrap: balance;
+}
+
+/* Aviso quando a operação passa muito do tempo esperado */
+.aviso {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--warning);
+  animation: fundoEntra 0.3s ease both;
+}
+
+/* ==========================================================================
+   Barra de progresso (adaptativa)
+   ========================================================================== */
+.track {
+  width: 100%;
+  height: 4px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--superficie-sutil);
+  overflow: hidden;
+}
+
+/* O preenchimento é controlado pelo TSX (transform: scaleX(0..1)); a transição suaviza cada passo */
+.bar {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), var(--folha-400));
+  transform-origin: left center;
+  transition: transform 0.3s linear;
+}
+
+/* Brilho que passa pela parte preenchida: indica que ainda está trabalhando */
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--superficie-card) 45%, transparent),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: brilho 1.3s ease-in-out infinite;
+}
+
+/* Saída: a barra completa em 100% e o modal some em fade */
+.saindo {
+  animation: fundoSai 0.22s ease 0.2s forwards;
+}
+
+/* ==========================================================================
+   Animações
+   ========================================================================== */
+@keyframes fundoEntra {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cardEntra {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes respirar {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes brilho {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes fundoSai {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Movimento reduzido: sem entrada/saída animada nem brilho; o anel gira devagar e a barra
+   continua enchendo (é informação, não decoração). */
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .card,
+  .icone,
+  .saindo {
+    animation: none;
+  }
+
+  .anel {
+    animation-duration: 3s;
+  }
+
+  .bar {
+    transition: none;
+  }
+
+  .bar::after {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 24px 20px 20px;
+  }
+}

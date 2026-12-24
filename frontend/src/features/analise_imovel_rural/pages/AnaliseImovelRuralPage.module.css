@@ -1,0 +1,19 @@
+/* frontend/src/features/analise_imovel_rural/pages/AnaliseImovelRuralPage.module.css
+
+   Estrutura, cards, resultado e barra de ações vêm da base compartilhada das telas de
+   consulta (styles/tela-consulta.module.css). Aqui ficam só as particularidades desta tela. */
+
+.telaShell { composes: telaShell from "../../../styles/tela-consulta.module.css"; }
+.conteudoPrincipal { composes: conteudoPrincipal from "../../../styles/tela-consulta.module.css"; }
+.blocoBase { composes: blocoBase from "../../../styles/tela-consulta.module.css"; }
+.blocoResultado { composes: blocoResultado from "../../../styles/tela-consulta.module.css"; }
+.resultadoTopo { composes: resultadoTopo from "../../../styles/tela-consulta.module.css"; }
+.estadoGuia { composes: estadoGuia from "../../../styles/tela-consulta.module.css"; }
+.textoDescricaoModal { composes: textoDescricaoModal from "../../../styles/tela-consulta.module.css"; }
+.barraAcoesTela { composes: barraAcoesTela from "../../../styles/tela-consulta.module.css"; }
+.botoesAcao { composes: botoesAcao from "../../../styles/tela-consulta.module.css"; }
+.dicaBarra { composes: dicaBarra from "../../../styles/tela-consulta.module.css"; }
+.iconeInfo { composes: iconeInfo from "../../../styles/tela-consulta.module.css"; }
+
+/* Só 2 campos (CAR Estadual e CAR Federal): 2 colunas no desktop e no tablet, 1 no celular */
+.gradeConsulta { composes: gradeConsulta gradeDuasColunas from "../../../styles/tela-consulta.module.css"; }

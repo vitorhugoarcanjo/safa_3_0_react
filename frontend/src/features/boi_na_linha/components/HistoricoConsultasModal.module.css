@@ -1,0 +1,25 @@
+/* frontend/src/features/boi_na_linha/components/HistoricoConsultasModal.module.css */
+.lista { composes: lista from "../../../styles/historico-consultas.module.css"; }
+.cardConsulta { composes: cardConsulta from "../../../styles/historico-consultas.module.css"; }
+.topoCard { composes: topoCard from "../../../styles/historico-consultas.module.css"; }
+.metaGrupo { composes: metaGrupo from "../../../styles/historico-consultas.module.css"; }
+.metaItem { composes: metaItem from "../../../styles/historico-consultas.module.css"; }
+.badgeStatus { composes: badgeStatus from "../../../styles/historico-consultas.module.css"; }
+.statusAprovado { composes: statusAprovado from "../../../styles/historico-consultas.module.css"; }
+.statusRestricao { composes: statusRestricao from "../../../styles/historico-consultas.module.css"; }
+.statusNeutro { composes: statusNeutro from "../../../styles/historico-consultas.module.css"; }
+.gridCarTopo { composes: gridCarTopo from "../../../styles/historico-consultas.module.css"; }
+.boxCar { composes: boxCar from "../../../styles/historico-consultas.module.css"; }
+.gridDetalhes { composes: gridDetalhes from "../../../styles/historico-consultas.module.css"; }
+.boxDetalhe { composes: boxDetalhe from "../../../styles/historico-consultas.module.css"; }
+.rotulo { composes: rotulo from "../../../styles/historico-consultas.module.css"; }
+.valorDestaque { composes: valorDestaque from "../../../styles/historico-consultas.module.css"; }
+.valorTexto { composes: valorTexto from "../../../styles/historico-consultas.module.css"; }
+.listaVisual { composes: listaVisual from "../../../styles/historico-consultas.module.css"; }
+.linhaVisual { composes: linhaVisual from "../../../styles/historico-consultas.module.css"; }
+.indiceItem { composes: indiceItem from "../../../styles/historico-consultas.module.css"; }
+.textoItem { composes: textoItem from "../../../styles/historico-consultas.module.css"; }
+.estadoVazio { composes: estadoVazio from "../../../styles/historico-consultas.module.css"; }
+.tituloEstado { composes: tituloEstado from "../../../styles/historico-consultas.module.css"; }
+.textoEstado { composes: textoEstado from "../../../styles/historico-consultas.module.css"; }
+.skeleton { composes: skeleton from "../../../styles/historico-consultas.module.css"; }

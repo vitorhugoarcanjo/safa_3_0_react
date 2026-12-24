@@ -1,0 +1,28 @@
+/* frontend/src/components/ui/select/Select.module.css */
+/* O visual base (altura, borda, foco, erro) vem do Input.module.css, para o
+   Select e o Input ficarem idênticos. Aqui só o que é exclusivo do select. */
+
+.selectWrap .select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.selectWrap .select:disabled {
+  cursor: not-allowed;
+}
+
+.chevron {
+  position: absolute;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-secondary, #486354);
+  pointer-events: none;
+}
+
+.chevron svg {
+  display: block;
+}

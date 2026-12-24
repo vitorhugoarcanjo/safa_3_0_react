@@ -1,0 +1,143 @@
+/* frontend/src/styles/tabela-dados.module.css
+
+   Base de TABELAS de dados com cabeçalho fixo, hover e coluna de ações.
+   Uso: <div class=tabelaWrap><table class=tabela>...  (linha desativada: linhaInativa) */
+
+.tabelaWrap {
+  --linha-fundo-base: var(--superficie-card);
+  --linha-fundo-hover: color-mix(in srgb, var(--superficie-sutil) 55%, var(--superficie-card));
+  --linha-fundo-inativa: color-mix(in srgb, var(--superficie-sutil) 45%, var(--superficie-card));
+  --linha-fundo-inativa-hover: var(--superficie-sutil);
+
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  transition: opacity var(--transicao-padrao);
+}
+
+.atualizando {
+  opacity: 0.72;
+}
+
+.tabelaWrap::-webkit-scrollbar { width: 8px; height: 8px; }
+.tabelaWrap::-webkit-scrollbar-track { background: transparent; }
+.tabelaWrap::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 999px; }
+.tabelaWrap::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+@supports not selector(::-webkit-scrollbar) {
+  .tabelaWrap {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+/* separate: a borda do cabeçalho sticky não "some" ao rolar */
+.tabela {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela th,
+.tabela td {
+  padding: 10px 12px;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tabela td { border-bottom: 1px solid var(--borda-suave); }
+.tabela tbody tr:last-child td { border-bottom: none; }
+
+.tabela th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 40px;
+  background: var(--superficie-sutil);
+  box-shadow: inset 0 -1px 0 var(--borda-suave);
+  color: var(--texto-secundario);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* O fundo da linha é decidido por UMA variável */
+.tabela tbody tr { --linha-fundo: var(--linha-fundo-base); }
+.tabela tbody tr:hover { --linha-fundo: var(--linha-fundo-hover); }
+.tabela tbody tr.linhaInativa { --linha-fundo: var(--linha-fundo-inativa); color: var(--texto-secundario); }
+.tabela tbody tr.linhaInativa:hover { --linha-fundo: var(--linha-fundo-inativa-hover); }
+
+.tabela tbody td {
+  background: var(--linha-fundo);
+  transition: background-color var(--transicao-padrao);
+}
+
+.tabela .colActions { width: 1%; }
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--texto-principal);
+}
+
+.linhaInativa .mono { color: var(--texto-secundario); }
+
+/* Texto longo com reticências (aplicar num <span> dentro da célula) */
+.textoTruncado {
+  --largura-max: 200px;
+
+  display: block;
+  max-width: var(--largura-max);
+  margin-inline: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.textoTruncadoLargo { --largura-max: 260px; }
+
+/* Variante: colunas em % (table-layout fixed), texto à esquerda, reticências */
+.tabelaFixa {
+  composes: tabela;
+  table-layout: fixed;
+}
+
+.tabelaFixa th,
+.tabelaFixa td {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1024px) {
+  .tabelaFixa { min-width: 0; }
+}
+
+@media (max-width: 1024px) {
+  .tabela { min-width: 920px; font-size: 0.8rem; }
+  .tabela th,
+  .tabela td { padding: 9px 10px; }
+
+  .textoTruncado { --largura-max: 160px; }
+  .textoTruncadoLargo { --largura-max: 200px; }
+
+  /* Ações fixas à direita: o botão nunca some da tela */
+  .tabela th.colActions,
+  .tabela td.colActions { position: sticky; right: 0; }
+  .tabela th.colActions { z-index: 3; }
+  .tabela td.colActions {
+    z-index: 1;
+    box-shadow: -10px 0 12px -10px color-mix(in srgb, var(--floresta-900) 28%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabela tbody td { transition: none; }
+}

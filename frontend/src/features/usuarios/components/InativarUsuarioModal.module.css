@@ -1,0 +1,160 @@
+/* frontend/src/features/usuarios/components/InativarUsuarioModal.module.css */
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: var(--z-modal);
+  animation: fadeIn 0.15s ease-out;
+}
+
+.modalCard {
+  width: 100%;
+  max-width: 440px;
+  background: var(--superficie-card);
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-card);
+  box-shadow: var(--sombra-modal);
+  overflow: hidden;
+  animation: popIn 0.16s ease-out;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--superficie-sutil);
+  border-bottom: 1px solid var(--borda-suave);
+}
+
+.modalHeader h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+}
+
+.subtitulo {
+  margin: 3px 0 0;
+  font-size: 0.79rem;
+  color: var(--texto-secundario);
+}
+
+.closeBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--raio-item);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--texto-secundario);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.closeBtn:hover:not(:disabled) {
+  background: var(--superficie-fundo);
+  border-color: var(--borda-suave);
+  color: var(--texto-principal);
+}
+
+.closeBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.corpo {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.textoAviso {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--texto-principal);
+}
+
+.resumoBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--raio-item);
+  background: var(--superficie-sutil);
+  border: 1px solid var(--borda-suave);
+  font-size: 0.85rem;
+}
+
+.resumoLinha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resumoLinha span {
+  color: var(--texto-secundario);
+}
+
+.resumoLinha strong {
+  color: var(--texto-principal);
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.uppercase {
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.modalFooter {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 12px 18px 16px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .modalFooter {
+    flex-direction: column;
+  }
+
+  .modalFooter > * {
+    width: 100%;
+  }
+}

@@ -1,0 +1,57 @@
+/* frontend/src/features/master_mapa/components/GuiaModuloModal.module.css */
+
+.corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--bg-subtle, rgba(20, 83, 45, 0.04));
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm, 8px);
+}
+
+.tituloSecao {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.texto,
+.textoMuted {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.texto strong {
+  color: var(--text-primary);
+}
+
+.lista,
+.listaAlerta {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.81rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.lista strong,
+.listaAlerta strong {
+  color: var(--text-primary);
+}
+
+.listaAlerta li::marker {
+  color: var(--status-warning-text, #92400e);
+}

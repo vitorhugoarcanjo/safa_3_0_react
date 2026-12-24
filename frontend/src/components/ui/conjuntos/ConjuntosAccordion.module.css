@@ -1,0 +1,500 @@
+/* Área rolável: rolagem fina própria sem depender de composes no linter CSS */
+.areaConjuntosScroll {
+  /*
+   * --folga-rolagem: padding direito do card pai. Quando a tela informa esse valor,
+   * a barra fica dentro da margem do card e o conteúdo continua alinhado.
+   * Sem a variável, a área só reserva os 6px da barra.
+   */
+  --largura-barra: 6px;
+
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  margin-right: calc(-1 * var(--folga-rolagem, 0px));
+  padding-right: calc(var(--folga-rolagem, var(--largura-barra)) - var(--largura-barra));
+}
+
+.areaConjuntosScroll::-webkit-scrollbar {
+  width: var(--largura-barra);
+  height: var(--largura-barra);
+}
+
+.areaConjuntosScroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.areaConjuntosScroll::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+.areaConjuntosScroll::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .areaConjuntosScroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+/* Tons de destaque (verde translúcido): evitam o "branco estourado" no hover */
+.listaConjuntos {
+  --acc-tom-fraco: rgba(31, 111, 67, 0.05);
+  --acc-tom-hover: rgba(31, 111, 67, 0.1);
+  --acc-tom-aberto: rgba(31, 111, 67, 0.15);
+  --acc-linha-aberta: rgba(31, 111, 67, 0.28);
+  --acc-vazio-fundo: var(--bg-surface);
+  --acc-vazio-borda: var(--border-color);
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding-bottom: 8px;
+}
+
+/* ---------- Conjunto ---------- */
+.itemConjunto {
+  display: block;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-elevated);
+  overflow: hidden;
+  width: 100%;
+  transition: border-color 0.16s ease, box-shadow 0.2s ease;
+}
+
+.itemConjuntoComDados {
+  border-color: rgba(31, 111, 67, 0.28);
+}
+
+/* Blocos sem registro: borda e respiro nítidos para não parecerem uma linha contínua */
+.itemConjuntoVazio {
+  background: var(--acc-vazio-fundo);
+  border-color: var(--acc-vazio-borda);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.itemConjuntoAberto {
+  border-color: var(--primary);
+  box-shadow: 0 4px 14px rgba(15, 36, 25, 0.1);
+}
+
+.linhaConjunto {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px 0 10px;
+  background: var(--bg-surface);
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.itemConjuntoComDados .linhaConjunto {
+  background: var(--acc-tom-fraco);
+}
+
+.itemConjuntoVazio .linhaConjunto {
+  background: var(--acc-vazio-fundo);
+}
+
+.linhaConjuntoAtiva {
+  cursor: pointer;
+}
+
+/* Hover: verde translúcido sobre o card (nunca branco puro) */
+.itemConjuntoComDados .linhaConjuntoAtiva:hover {
+  background: var(--acc-tom-hover);
+}
+
+/* Aberto: faixa lateral + fundo mais forte + título em verde */
+.itemConjuntoAberto .linhaConjunto,
+.itemConjuntoAberto .linhaConjuntoAtiva:hover {
+  background: var(--acc-tom-aberto);
+  box-shadow: inset 4px 0 0 var(--primary);
+  border-bottom: 1px solid var(--acc-linha-aberta);
+}
+
+.itemConjuntoAberto .tituloConjunto {
+  color: var(--primary-active);
+}
+
+.linhaConjuntoVazia {
+  cursor: default;
+}
+
+.colunaEsquerda {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.botaoInfo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(31, 111, 67, 0.35);
+  background: var(--bg-surface-elevated);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.botaoInfo:hover {
+  background: var(--primary);
+  color: var(--primary-text);
+  transform: scale(1.06);
+}
+
+.botaoInfo:focus-visible,
+.gatilhoLinhaInteira:focus-visible,
+.gatilhoTabela:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* Botão que cobre a linha toda (clique em qualquer ponto) */
+.gatilhoLinhaInteira {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  background: transparent;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+.gatilhoLinhaInteira:disabled {
+  cursor: default;
+}
+
+.centroTitulo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tituloConjunto {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: color 0.16s ease;
+}
+
+.itemConjuntoVazio .tituloConjunto {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.metaConjunto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 20px;
+}
+
+.badgeContagem {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.badgeComDados {
+  background: rgba(31, 111, 67, 0.12);
+  color: var(--primary-active);
+  border-color: rgba(31, 111, 67, 0.32);
+  font-weight: 700;
+}
+
+.badgeZero {
+  background: var(--bg-surface-elevated);
+  color: var(--text-muted);
+  border-color: var(--border-color);
+}
+
+.seta {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  transition: transform 0.2s ease, color 0.16s ease;
+  display: inline-block;
+}
+
+.setaAberta {
+  transform: rotate(180deg);
+  color: var(--primary);
+}
+
+/* ---------- Animação de abrir/fechar (altura suave) ---------- */
+.colapsavel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.colapsavelAberto {
+  grid-template-rows: 1fr;
+}
+
+.colapsavelInterno {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---------- Conteúdo do conjunto (lista de tabelas) ---------- */
+.conteudoConjunto {
+  padding: 12px 14px;
+  background: var(--bg-surface-elevated);
+}
+
+.listaTabelas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- Tabela (sub-tela) ---------- */
+.itemTabela {
+  display: block;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-elevated);
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.2s ease;
+}
+
+.itemTabelaComDados {
+  border-color: rgba(31, 111, 67, 0.2);
+}
+
+.itemTabelaComDados:hover {
+  border-color: var(--border-strong);
+}
+
+.itemTabelaVazia {
+  background: var(--acc-vazio-fundo);
+  border-color: var(--acc-vazio-borda);
+}
+
+.itemTabelaAberta,
+.itemTabelaAberta:hover {
+  border-color: var(--primary);
+  box-shadow: 0 3px 12px rgba(15, 36, 25, 0.09);
+}
+
+.gatilhoTabela {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  background: var(--bg-surface-elevated);
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.itemTabelaVazia .gatilhoTabela:disabled {
+  background: var(--acc-vazio-fundo);
+  cursor: default;
+}
+
+/* Hover da tabela: verde bem suave (antes ficava quase branco) */
+.gatilhoTabela:hover:not(:disabled) {
+  background: var(--acc-tom-hover);
+}
+
+/* Tabela aberta: faixa lateral + fundo de destaque */
+.itemTabelaAberta .gatilhoTabela,
+.itemTabelaAberta .gatilhoTabela:hover:not(:disabled) {
+  background: var(--acc-tom-aberto);
+  box-shadow: inset 3px 0 0 var(--primary);
+  border-bottom: 1px solid var(--acc-linha-aberta);
+}
+
+.itemTabelaAberta .nomeTabela {
+  color: var(--primary-active);
+}
+
+.gatilhoTabela:disabled {
+  background: var(--bg-surface);
+  cursor: default;
+}
+
+.infoTabela {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nomeTabela {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: color 0.16s ease;
+}
+
+.itemTabelaVazia .nomeTabela {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.conteudoTabela {
+  padding: 12px 14px;
+  background: var(--bg-surface);
+  border-left: 3px solid var(--primary);
+}
+
+.listaErrosTabela {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.itemErroTabela {
+  line-height: 1.45;
+}
+
+.tituloPrevia {
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+/* Tabela de prévia: rolagem própria, fina; a barra só aparece se precisar */
+.tabelaWrapper {
+  width: 100%;
+  max-height: 280px;
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-elevated);
+}
+
+.tabelaWrapper::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.tabelaWrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tabelaWrapper::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+.tabelaWrapper::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .tabelaWrapper {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+.tabelaPrevia {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.79rem;
+}
+
+.tabelaPrevia th,
+.tabelaPrevia td {
+  padding: 8px 11px;
+  border-bottom: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.tabelaPrevia th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-subtle);
+  font-weight: 700;
+}
+
+.tabelaPrevia th:last-child,
+.tabelaPrevia td:last-child {
+  border-right: none;
+}
+
+.tabelaPrevia tbody tr:nth-child(even) {
+  background: rgba(248, 251, 249, 0.7);
+}
+
+.tabelaPrevia tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tabelaPrevia tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+.linkCelula {
+  color: var(--info);
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+.semDados {
+  text-align: center;
+  padding: 10px 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .linhaConjunto {
+    padding: 0 10px 0 8px;
+  }
+
+  .tituloConjunto {
+    font-size: 0.78rem;
+  }
+}

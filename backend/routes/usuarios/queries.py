@@ -1,0 +1,207 @@
+# backend/routes/usuarios/queries.py
+import sqlite3
+from typing import Any
+
+from backend.utils.database.db_validacion import get_db_connection
+
+
+def _garantir_coluna_ativo(cursor: sqlite3.Cursor) -> None:
+    cursor.execute("PRAGMA table_info(usuarios)")
+    colunas = [col[1] for col in cursor.fetchall()]
+    if "ativo" not in colunas:
+        cursor.execute(
+            "ALTER TABLE usuarios ADD COLUMN ativo INTEGER NOT NULL DEFAULT 1"
+        )
+
+
+def listar_usuarios_query(
+    actor_role: str,
+    filtro_tipo: str = "",
+    busca: str = "",
+    car_auto: str = "",
+    status: str = "ativo",
+    limite: int = 50,
+) -> list[sqlite3.Row]:
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        _garantir_coluna_ativo(cursor)
+
+        sql = """
+            SELECT
+                id,
+                login_id,
+                name,
+                email,
+                telefone,
+                endereco,
+                tipo,
+                acesso_car_automatico,
+                CASE WHEN COALESCE(ativo, 1) = 0 THEN 0 ELSE 1 END AS ativo
+            FROM usuarios
+            WHERE 1=1
+        """
+        params: list[Any] = []
+
+        if actor_role == "gerente":
+            sql += " AND tipo IN ('gerente', 'usuario')"
+
+        tipo_limpo = (filtro_tipo or "").strip().lower()
+        if tipo_limpo in ("master", "gerente", "usuario"):
+            if actor_role == "gerente" and tipo_limpo == "master":
+                return []
+            sql += " AND tipo = ?"
+            params.append(tipo_limpo)
+
+        car_limpo = (car_auto or "").strip().lower()
+        if car_limpo in ("1", "true", "sim"):
+            sql += " AND COALESCE(acesso_car_automatico, 0) = 1"
+        elif car_limpo in ("0", "false", "nao", "não"):
+            sql += " AND COALESCE(acesso_car_automatico, 0) = 0"
+
+        status_limpo = (status or "ativo").strip().lower()
+        if status_limpo == "ativo":
+            sql += " AND CASE WHEN COALESCE(ativo, 1) = 0 THEN 0 ELSE 1 END = 1"
+        elif status_limpo == "inativo":
+            sql += " AND CASE WHEN COALESCE(ativo, 1) = 0 THEN 0 ELSE 1 END = 0"
+
+        busca_limpa = (busca or "").strip()
+        if busca_limpa:
+            sql += (
+                " AND (LOWER(login_id) LIKE LOWER(?)"
+                " OR LOWER(name) LIKE LOWER(?)"
+                " OR LOWER(COALESCE(email, '')) LIKE LOWER(?))"
+            )
+            like = f"%{busca_limpa}%"
+            params.extend([like, like, like])
+
+        sql += " ORDER BY id DESC LIMIT ?"
+        params.append(limite)
+
+        cursor.execute(sql, params)
+        return cursor.fetchall()
+
+
+def buscar_usuario_por_id(user_id: int) -> sqlite3.Row | None:
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        _garantir_coluna_ativo(cursor)
+        cursor.execute(
+            """
+            SELECT
+                id,
+                login_id,
+                name,
+                email,
+                telefone,
+                endereco,
+                tipo,
+                acesso_car_automatico,
+                CASE WHEN COALESCE(ativo, 1) = 0 THEN 0 ELSE 1 END AS ativo
+            FROM usuarios
+            WHERE id = ?
+            """,
+            (user_id,),
+        )
+        return cursor.fetchone()
+
+
+def existe_login_ou_nome(login_id: str, name: str) -> bool:
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT id FROM usuarios WHERE login_id = ? OR name = ?",
+            (login_id, name),
+        )
+        return cursor.fetchone() is not None
+
+
+def inserir_usuario_query(dados: dict[str, Any]) -> int:
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        _garantir_coluna_ativo(cursor)
+        cursor.execute(
+            """
+            INSERT INTO usuarios (
+                login_id, name, password_hash, tipo, email, telefone,
+                endereco, acesso_car_automatico, ativo
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                dados["login_id"],
+                dados["name"],
+                dados["password_hash"],
+                dados["tipo"],
+                dados["email"],
+                dados["telefone"],
+                dados["endereco"],
+                dados["acesso_car_automatico"],
+                1 if dados.get("ativo", 1) else 0,
+            ),
+        )
+        conn.commit()
+        return int(cursor.lastrowid)
+
+
+def atualizar_usuario_query(user_id: int, dados: dict[str, Any]) -> bool:
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        _garantir_coluna_ativo(cursor)
+        if dados.get("password_hash"):
+            cursor.execute(
+                """
+                UPDATE usuarios
+                SET name = ?, email = ?, telefone = ?, endereco = ?,
+                    password_hash = ?, tipo = ?, acesso_car_automatico = ?, ativo = ?
+                WHERE id = ?
+                """,
+                (
+                    dados["name"],
+                    dados["email"],
+                    dados["telefone"],
+                    dados["endereco"],
+                    dados["password_hash"],
+                    dados["tipo"],
+                    dados["acesso_car_automatico"],
+                    1 if dados.get("ativo", 1) else 0,
+                    user_id,
+                ),
+            )
+        else:
+            cursor.execute(
+                """
+                UPDATE usuarios
+                SET name = ?, email = ?, telefone = ?, endereco = ?,
+                    tipo = ?, acesso_car_automatico = ?, ativo = ?
+                WHERE id = ?
+                """,
+                (
+                    dados["name"],
+                    dados["email"],
+                    dados["telefone"],
+                    dados["endereco"],
+                    dados["tipo"],
+                    dados["acesso_car_automatico"],
+                    1 if dados.get("ativo", 1) else 0,
+                    user_id,
+                ),
+            )
+        conn.commit()
+        return cursor.rowcount > 0
+
+
+def inativar_usuario_query(user_id: int) -> bool:
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        _garantir_coluna_ativo(cursor)
+        cursor.execute("UPDATE usuarios SET ativo = 0 WHERE id = ?", (user_id,))
+        conn.commit()
+        return cursor.rowcount > 0
+
+
+def reativar_usuario_query(user_id: int) -> bool:
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        _garantir_coluna_ativo(cursor)
+        cursor.execute("UPDATE usuarios SET ativo = 1 WHERE id = ?", (user_id,))
+        conn.commit()
+        return cursor.rowcount > 0

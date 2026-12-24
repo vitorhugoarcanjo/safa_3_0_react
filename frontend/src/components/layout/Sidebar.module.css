@@ -1,0 +1,577 @@
+.shell {
+  display: flex;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--superficie-fundo);
+}
+
+.topbarMobile {
+  display: none;
+}
+
+.backdrop {
+  display: none;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: 68px;
+  height: 100%;
+  padding: 12px 9px;
+  background: linear-gradient(180deg, var(--floresta-900) 0%, var(--floresta-950) 100%);
+  color: var(--texto-claro);
+  border-right: 1px solid var(--borda-escura);
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-shadow: 0 0 0 rgba(9, 23, 17, 0);
+  will-change: width;
+  transition:
+    width 0.4s cubic-bezier(0.45, 0, 0.2, 1),
+    box-shadow 0.4s ease;
+}
+
+.sidebarExpandida {
+  width: 288px;
+  box-shadow: 6px 0 20px rgba(9, 23, 17, 0.16);
+}
+
+/* ------------------------------------------------------------
+   Textos que aparecem ao expandir (fade suave, sem "piscar")
+   - Ao expandir: espera a largura abrir um pouco e faz fade-in
+   - Ao recolher: some rápido
+------------------------------------------------------------ */
+.brandText,
+.navLabel,
+.chevron,
+.subLabel,
+.userMeta,
+.logoutText {
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+
+.sidebarExpandida .brandText,
+.sidebarExpandida .navLabel,
+.sidebarExpandida .subLabel,
+.sidebarExpandida .userMeta,
+.sidebarExpandida .logoutText {
+  opacity: 1;
+  transition: opacity 0.22s ease 0.12s;
+}
+
+.sidebarExpandida .chevron {
+  opacity: 0.85;
+  transition: opacity 0.22s ease 0.12s, transform 0.25s ease;
+}
+
+/* Topo / Marca */
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 2px 5px 12px;
+  border: none;
+  border-bottom: 1px solid var(--borda-escura);
+  background: transparent;
+  color: var(--texto-claro);
+  cursor: pointer;
+  text-align: left;
+}
+
+.brandBadge {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--folha-400), var(--floresta-700));
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(47, 133, 90, 0.3);
+}
+
+.brandBadge svg {
+  width: 20px;
+  height: 20px;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  min-width: 195px;
+}
+
+.brandTitle {
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.brandSub {
+  font-size: 0.7rem;
+  color: var(--texto-claro-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Lista principal enxuta */
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--raio-item);
+  background: transparent;
+  color: var(--texto-claro-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 3px 0 0 transparent;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.22s ease;
+}
+
+.navItem:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--texto-claro);
+}
+
+.navItemAtivo {
+  background: rgba(56, 161, 105, 0.22);
+  border-color: rgba(56, 161, 105, 0.48);
+  color: #ffffff;
+  box-shadow: inset 3px 0 0 var(--folha-400);
+}
+
+.navItemAtivo:hover {
+  background: rgba(56, 161, 105, 0.27);
+  color: #ffffff;
+}
+
+.navIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+}
+
+.navIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.navLabel {
+  flex: 1;
+  min-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Rodapé: submenu (cresce pra cima) + Configurações + Usuário + Sair */
+.footerBox {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--borda-escura);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* column-reverse: o submenu vem DEPOIS do botão no HTML (ordem correta do Tab),
+   mas aparece visualmente ACIMA dele. */
+.configBloco {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.configBtn {
+  min-height: 32px;
+  padding: 4px 9px;
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+}
+
+.chevron {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 0.72rem;
+}
+
+.chevron svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.chevronAberta {
+  transform: rotate(180deg);
+}
+
+/* ------------------------------------------------------------
+   Submenu: sempre renderizado, anima altura via grid (0fr -> 1fr)
+   Fica ACIMA do botão, então o botão não se move sob o mouse.
+------------------------------------------------------------ */
+.submenuWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.38s cubic-bezier(0.45, 0, 0.2, 1),
+    opacity 0.2s ease,
+    visibility 0s linear 0.38s;
+}
+
+.submenuWrapAberto {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.38s cubic-bezier(0.45, 0, 0.2, 1),
+    opacity 0.25s ease 0.08s,
+    visibility 0s linear 0s;
+}
+
+.submenuInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Recolhido: itens alinhados com os ícones do menu principal */
+.submenuLista {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: 0;
+  padding: 2px 0 4px 2px;
+  border-left: 1px solid rgba(56, 161, 105, 0.45);
+  transition:
+    margin-left 0.4s cubic-bezier(0.45, 0, 0.2, 1),
+    padding-left 0.4s cubic-bezier(0.45, 0, 0.2, 1),
+    border-color 0.4s ease;
+}
+
+/* Expandido: submenu recuado com linha lateral */
+.sidebarExpandida .submenuLista {
+  margin-left: 16px;
+  padding-left: 10px;
+}
+
+.subItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 29px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--texto-claro-muted);
+  font-size: 0.73rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 3px 0 0 transparent;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    padding 0.4s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.subItem:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--texto-claro);
+}
+
+.subItemAtivo {
+  background: rgba(56, 161, 105, 0.24);
+  border-color: rgba(56, 161, 105, 0.52);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--folha-400);
+}
+
+.subIcon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.subIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  transition: width 0.4s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.sidebarExpandida .subIcon {
+  width: 16px;
+}
+
+.subLabel {
+  min-width: 170px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cartão do usuário */
+.userCard {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 7px;
+  border-radius: var(--raio-item);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.userAvatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--floresta-700);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.userMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+}
+
+.userName {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--texto-claro);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.userRole {
+  font-size: 0.69rem;
+  color: var(--texto-claro-muted);
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+/* Botão Sair */
+.logoutBtn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 11px 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--raio-item);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f5c2c7;
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.logoutBtn > span:first-child {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+}
+
+.logoutBtn > span:first-child svg {
+  width: 16px;
+  height: 16px;
+}
+
+.logoutBtn:hover {
+  background: rgba(220, 53, 69, 0.22);
+  border-color: rgba(220, 53, 69, 0.45);
+}
+
+.logoutText {
+  white-space: nowrap;
+}
+
+/* Área principal */
+.mainContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  margin-left: 68px;
+  padding: 36px 28px 0;
+  overflow: hidden;
+  background: var(--superficie-fundo);
+}
+
+.menuBtnMobile svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Foco de teclado visível (acessibilidade) */
+.brandRow:focus-visible,
+.navItem:focus-visible,
+.subItem:focus-visible,
+.logoutBtn:focus-visible,
+.menuBtnMobile:focus-visible {
+  outline: 2px solid var(--folha-400);
+  outline-offset: -2px;
+}
+
+@keyframes backdropEntrada {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Tablet e Celular */
+@media (max-width: 1024px) {
+  .topbarMobile {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--topbar-mobile-altura);
+    padding: 0 16px;
+    background: var(--floresta-900);
+    color: var(--texto-claro);
+    border-bottom: 1px solid var(--borda-escura);
+  }
+
+  .menuBtnMobile {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--borda-escura);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--texto-claro);
+    cursor: pointer;
+  }
+
+  .mobileTitleGroup {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 0.96rem;
+  }
+
+  .sidebar {
+    width: min(288px, 85vw);
+    height: calc(100dvh - var(--topbar-mobile-altura));
+    top: var(--topbar-mobile-altura);
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+
+  .sidebarExpandida {
+    width: min(288px, 85vw);
+    box-shadow: none;
+  }
+
+  .sidebarAbertaMobile {
+    transform: translateX(0);
+  }
+
+  .sidebarAbertaMobile .brandText,
+  .sidebarAbertaMobile .navLabel,
+  .sidebarAbertaMobile .subLabel,
+  .sidebarAbertaMobile .userMeta,
+  .sidebarAbertaMobile .logoutText {
+    opacity: 1;
+    transition: none;
+  }
+
+  .sidebarAbertaMobile .chevron {
+    opacity: 0.85;
+    transition: transform 0.25s ease;
+  }
+
+  .sidebarAbertaMobile .submenuLista {
+    margin-left: 16px;
+    padding-left: 10px;
+    border-left-color: rgba(56, 161, 105, 0.38);
+  }
+
+  .sidebarAbertaMobile .subItem {
+    padding: 3px 8px;
+  }
+
+  .sidebarAbertaMobile .subIcon {
+    width: 16px;
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    background: rgba(9, 23, 17, 0.56);
+    backdrop-filter: blur(2px);
+    animation: backdropEntrada 0.3s ease;
+  }
+
+  .shell {
+    flex-direction: column;
+  }
+
+  .mainContent {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: auto;
+    margin-left: 0;
+    padding: 18px 16px 0;
+    overflow: hidden;
+  }
+}

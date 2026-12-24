@@ -1,0 +1,234 @@
+/* frontend/src/features/usuarios/components/AuditoriaUsuariosModal.module.css */
+.estadoVazio { composes: estadoVazio from "../../../styles/historico-consultas.module.css"; }
+.tituloEstado { composes: tituloEstado from "../../../styles/historico-consultas.module.css"; }
+.textoEstado { composes: textoEstado from "../../../styles/historico-consultas.module.css"; }
+.skeleton { composes: skeletonCompacto from "../../../styles/historico-consultas.module.css"; }
+
+.badgeEvento { composes: badge comPonto from "../../../styles/badge.module.css"; }
+
+/* Tom do evento: o card e o badge herdam a mesma cor */
+.tomEditado { composes: tomForte from "../../../styles/badge.module.css"; }
+.tomCriado { composes: tomPrimario from "../../../styles/badge.module.css"; }
+.tomReativado { composes: tomPrimario from "../../../styles/badge.module.css"; }
+.tomInativado { composes: tomPerigo from "../../../styles/badge.module.css"; }
+
+.conteudoModal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.listaEventos {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding-right: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borda-suave) transparent;
+}
+
+.cardEvento {
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--borda-suave);
+  border-left: 3px solid var(--tom, var(--borda-suave));
+  border-radius: var(--raio-card);
+  background: var(--superficie-elevada, var(--superficie-sutil));
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cardEvento:hover {
+  box-shadow: 0 2px 10px color-mix(in srgb, #000 6%, transparent);
+}
+
+.cardResumoBtn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardResumoBtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--superficie-sutil) 60%, transparent);
+}
+
+.cardResumoBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.cardResumoBtn:disabled {
+  cursor: default;
+}
+
+.cardPrincipal {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.linhaTitulo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.86rem;
+  color: var(--texto-principal);
+}
+
+.linhaMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--texto-secundario);
+}
+
+.linhaMeta strong {
+  font-weight: 600;
+  color: var(--texto-principal);
+}
+
+.separador::before {
+  content: "·";
+}
+
+.cardDireita {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+.dataHora {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--texto-secundario);
+}
+
+.dicaToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--texto-secundario);
+}
+
+/* ---------- Detalhes expandidos ---------- */
+.resumoGrid,
+.diffContainer {
+  border-top: 1px dashed var(--borda-suave);
+}
+
+.resumoGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 10px 14px 12px;
+  font-size: 0.8rem;
+}
+
+.resumoItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.resumoRotulo { color: var(--texto-secundario); }
+.resumoValor { font-weight: 600; color: var(--texto-principal); }
+
+.diffContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px 12px;
+}
+
+.diffLinha {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.diffCampo {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--texto-principal);
+}
+
+.diffColunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.boxAntes,
+.boxDepois {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: var(--raio-item, 6px);
+  font-size: 0.82rem;
+}
+
+.boxAntes {
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 22%, transparent);
+}
+
+.boxDepois {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+.tagMini {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.valorTexto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--texto-principal);
+}
+
+.boxAntes .valorTexto { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+
+.setaDiff { flex-shrink: 0; color: var(--texto-secundario); }
+
+@media (max-width: 640px) {
+  .listaEventos { gap: 6px; padding-right: 0; }
+  .cardResumoBtn { align-items: flex-start; padding: 9px 11px; }
+  .cardDireita { flex-direction: column; align-items: flex-end; gap: 4px; }
+  .dicaToggle span { display: none; }
+  .resumoGrid, .diffContainer { padding: 8px 11px 10px; }
+  .diffLinha { grid-template-columns: 1fr; gap: 4px; }
+  .diffColunas { grid-template-columns: 1fr; gap: 6px; }
+  .setaDiff { justify-self: center; transform: rotate(90deg); }
+}

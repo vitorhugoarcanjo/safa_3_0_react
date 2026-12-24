@@ -1,0 +1,632 @@
+/* frontend/src/features/car_automatico/pages/CarAutomaticoPage.module.css
+
+   Convenções (detalhes em docs/CONVENCOES-CSS.md):
+   - Só tokens do theme.css; nenhuma cor solta.
+   - Estado vem de classe semântica aplicada no TSX (linhaInativa, linhaSelecionada),
+     nunca de :has(), nth-child ou :global().
+   - Estilo dos chips de consulta fica em components/CarConsultasBadges.module.css.
+   ========================================================================== */
+
+/* ==========================================================================
+   Tokens locais da tela
+   ========================================================================== */
+.telaShell {
+  --linha-fundo-base: var(--superficie-card);
+  --linha-fundo-hover: color-mix(in srgb, var(--superficie-sutil) 55%, var(--superficie-card));
+  --linha-fundo-inativa: color-mix(in srgb, var(--superficie-sutil) 45%, var(--superficie-card));
+  --linha-fundo-inativa-hover: var(--superficie-sutil);
+  --linha-fundo-selecionada: color-mix(in srgb, var(--primary) 8%, var(--superficie-card));
+  --linha-fundo-selecionada-hover: color-mix(in srgb, var(--primary) 13%, var(--superficie-card));
+  --sombra-barra: 0 -8px 24px color-mix(in srgb, var(--floresta-900) 7%, transparent);
+
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.conteudoPrincipal {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Cards (cabeçalho + filtros / resultado)
+   ========================================================================== */
+.blocoBase {
+  min-width: 0;
+  background: var(--superficie-card);
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-card);
+  padding: 16px 20px;
+  box-shadow: var(--sombra-card);
+}
+
+.blocoResultado {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Filtros
+   ========================================================================== */
+.filtersRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.fieldGroup {
+  flex: 0 1 190px;
+  min-width: 160px;
+}
+
+.grow {
+  flex: 1 1 260px;
+  min-width: 240px;
+}
+
+/* ==========================================================================
+   Estado vazio
+   ========================================================================== */
+.estadoGuia {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 40px 20px;
+  color: var(--texto-secundario);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.estadoGuia strong {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+}
+
+.estadoGuia span {
+  max-width: 380px;
+}
+
+/* ==========================================================================
+   Tabela
+   ========================================================================== */
+.tabelaWrap {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  transition: opacity var(--transicao-padrao);
+}
+
+.tabelaAtualizando {
+  opacity: 0.72;
+}
+
+/* Rolagem fina (mesmo visual de styles/scroll.module.css; aqui não usamos o
+   composes porque ele faz sangria no padding do card e a tabela não tem padding). */
+.tabelaWrap::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.tabelaWrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tabelaWrap::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+.tabelaWrap::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .tabelaWrap {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+/* border-collapse: separate evita a borda do cabeçalho sticky "sumir" ao rolar */
+.tabela {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela th,
+.tabela td {
+  padding: 10px 12px;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tabela td {
+  border-bottom: 1px solid var(--borda-suave);
+}
+
+.tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ---------- Cabeçalho fixo ---------- */
+.tabela th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 40px;
+  background: var(--superficie-sutil);
+  box-shadow: inset 0 -1px 0 var(--borda-suave);
+  color: var(--texto-secundario);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ---------- Linhas ----------
+   O fundo é decidido por UMA variável (--linha-fundo). Cada estado só troca a variável. */
+.tabela tbody tr {
+  --linha-fundo: var(--linha-fundo-base);
+}
+
+.tabela tbody tr:hover {
+  --linha-fundo: var(--linha-fundo-hover);
+}
+
+.tabela tbody tr.linhaInativa {
+  --linha-fundo: var(--linha-fundo-inativa);
+  color: var(--texto-secundario);
+}
+
+.tabela tbody tr.linhaInativa:hover {
+  --linha-fundo: var(--linha-fundo-inativa-hover);
+}
+
+.tabela tbody tr.linhaSelecionada {
+  --linha-fundo: var(--linha-fundo-selecionada);
+}
+
+.tabela tbody tr.linhaSelecionada:hover {
+  --linha-fundo: var(--linha-fundo-selecionada-hover);
+}
+
+.tabela tbody td {
+  background: var(--linha-fundo);
+  transition: background-color var(--transicao-padrao);
+}
+
+/* ---------- Colunas ---------- */
+.tabela .colCheck {
+  width: 48px;
+  min-width: 48px;
+  padding-left: 14px;
+  padding-right: 8px;
+}
+
+.tabela .colCheck input[type="checkbox"] {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+.tabela .colCheck input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.tabela .colActions {
+  width: 1%;
+}
+
+.colUltimaConsulta {
+  color: var(--texto-secundario);
+  font-size: 0.8rem;
+}
+
+/* Texto longo (proprietário, e-mail): reticências sem empurrar as Ações.
+   Aplicado num <span> dentro da célula, que é a forma confiável de truncar em tabela. */
+.textoTruncado {
+  --largura-max: 220px;
+
+  display: block;
+  max-width: var(--largura-max);
+  margin-inline: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.textoTruncadoLargo {
+  --largura-max: 260px;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--texto-principal);
+}
+
+.linhaInativa .mono {
+  color: var(--texto-secundario);
+}
+
+.subtextoCar {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: var(--texto-secundario);
+}
+
+/* ==========================================================================
+   Badges de situação / status de envio
+   ========================================================================== */
+.badge {
+  --tom: var(--texto-secundario);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tom) 26%, transparent);
+  background: color-mix(in srgb, var(--tom) 11%, var(--superficie-card));
+  color: var(--tom);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.badge::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badgeAtivo,
+.badgeEnviado {
+  --tom: var(--primary);
+}
+
+.badgePendente {
+  --tom: var(--warning);
+}
+
+.badgeErro {
+  --tom: var(--danger);
+}
+
+.badgeInativo {
+  --tom: var(--texto-secundario);
+}
+
+/* ==========================================================================
+   Ações da linha
+   ========================================================================== */
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* ==========================================================================
+   Barra de ações inferior
+   ========================================================================== */
+.barraAcoesTela {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 58px;
+  max-width: 100%;
+  padding: 11px 20px;
+  background: var(--superficie-card);
+  border: 1px solid var(--borda-suave);
+  border-bottom: none;
+  border-radius: var(--raio-card) var(--raio-card) 0 0;
+  box-shadow: var(--sombra-barra);
+  overflow: hidden;
+}
+
+.botoesAcao,
+.faixaSelecao {
+  animation: barraEntra 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes barraEntra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.botoesAcao {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.faixaSelecao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.resumoSelecao {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+  background: color-mix(in srgb, var(--primary) 10%, var(--superficie-card));
+  color: var(--primary);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.botoesSelecao {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dicaBarra {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--superficie-sutil);
+  color: var(--texto-secundario);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Confirmação de exclusão (submodal)
+   ========================================================================== */
+.submodalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-confirmacao);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--overlay);
+  backdrop-filter: blur(2px);
+}
+
+.submodalCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px 22px;
+  border-radius: var(--raio-card);
+  border: 1px solid var(--borda-suave);
+  background: var(--superficie-card);
+  box-shadow:
+    inset 0 3px 0 var(--danger),
+    var(--sombra-modal);
+  animation: submodalEntra 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes submodalEntra {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.submodalHeader h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--texto-principal);
+}
+
+.submodalTexto {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--texto-secundario);
+}
+
+.submodalTexto strong {
+  color: var(--texto-principal);
+}
+
+.submodalFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   Responsividade
+   ========================================================================== */
+
+/* Tablet: a tabela mantém largura mínima e rola na horizontal dentro do card */
+@media (max-width: 1024px) {
+  .blocoBase {
+    padding: 14px 16px;
+  }
+
+  .tabela {
+    min-width: 960px;
+    font-size: 0.8rem;
+  }
+
+  .tabela th,
+  .tabela td {
+    padding: 9px 10px;
+  }
+
+  .textoTruncado {
+    --largura-max: 170px;
+  }
+
+  .textoTruncadoLargo {
+    --largura-max: 200px;
+  }
+
+  /* Coluna de ações fixa à direita: o botão nunca some da tela */
+  .tabela th.colActions,
+  .tabela td.colActions {
+    position: sticky;
+    right: 0;
+  }
+
+  .tabela th.colActions {
+    z-index: 3;
+  }
+
+  .tabela td.colActions {
+    z-index: 1;
+    box-shadow: -10px 0 12px -10px color-mix(in srgb, var(--floresta-900) 28%, transparent);
+  }
+
+  .barraAcoesTela {
+    padding: 11px 16px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .conteudoPrincipal {
+    overflow-y: auto;
+  }
+
+  .blocoBase {
+    padding: 14px;
+    flex-shrink: 0;
+  }
+
+  .blocoResultado {
+    flex: 1 0 auto;
+    min-height: 260px;
+  }
+
+  .filtersRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .fieldGroup,
+  .grow {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .barraAcoesTela {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 14px max(12px, env(safe-area-inset-bottom));
+  }
+
+  /* Botões em 2 colunas, com altura boa pro toque */
+  .botoesAcao > *,
+  .botoesSelecao > * {
+    flex: 1 1 calc(50% - 8px);
+    min-height: 40px;
+  }
+
+  .faixaSelecao {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .resumoSelecao {
+    align-self: flex-start;
+  }
+
+  .dicaBarra {
+    align-self: center;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 640px) {
+  .submodalCard {
+    padding: 18px 16px;
+  }
+
+  .submodalFooter > * {
+    flex: 1 1 auto;
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botoesAcao,
+  .faixaSelecao,
+  .submodalCard {
+    animation: none;
+  }
+
+  .tabela tbody td {
+    transition: none;
+  }
+}

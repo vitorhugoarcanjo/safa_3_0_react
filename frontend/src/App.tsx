@@ -1,0 +1,322 @@
+// frontend/src/App.tsx
+////////////////////////////////////////////
+// --- Raiz da aplicação (auth + pós-login) ---
+////////////////////////////////////////////
+
+import React, { useEffect, useState } from "react";
+
+import { AppHeader } from "./components/layout/AppHeader";
+import { SISTEMA_CONFIG } from "./config/settings";
+import {
+  ITENS_MENU_SAFA,
+  SUBITENS_CONFIG_SAFA,
+  Sidebar,
+  type AbaSistema,
+} from "./components/layout/Sidebar";
+import { LoadingModal } from "./components/ui/loading/LoadingModal";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { ToastProvider, useToastContext } from "./contexts/ToastContext";
+import { LoginPage } from "./features/auth/pages/LoginPage";
+import { AuditoriaPage } from "./features/auditoria/pages/AuditoriaPage";
+import { CarAutomaticoPage } from "./features/car_automatico/pages/CarAutomaticoPage";
+import {
+  InicioPage,
+  type AtalhoModulo,
+} from "./features/inicio_pos_login/pages/InicioPage";
+import { TrabalhoEscravoPage } from "./features/trabalho_escravo/pages/TrabalhoEscravoPage";
+import { AnaliseImovelRuralPage } from "./features/analise_imovel_rural/pages/AnaliseImovelRuralPage";
+import { BoiNaLinhaPage } from "./features/boi_na_linha/pages/BoiNaLinhaPage";
+import { ProtocoloPrimiPage } from "./features/protocolo_primi/pages/ProtocoloPrimiPage";
+import { UsuariosPage } from "./features/usuarios/pages/UsuariosPage";
+import { MasterMapaPage } from "./features/master_mapa/pages/MasterMapaPage";
+import { preloadAllPages } from "./utils/preloadPages";
+
+const CHAVE_ROTA_SAFA = "safa_rota_ativa";
+
+const ATALHOS_INICIO: AtalhoModulo[] = [
+  {
+    id: "protocolo_primi",
+    titulo: "🌿 PROTOCOLO PRIMI",
+    descricao: "Acompanhe e valide registros do Protocolo PRIMI.",
+    rota: "protocolo_primi",
+    labelBotao: "Abrir módulo",
+  },
+  {
+    id: "boi_na_linha",
+    titulo: "🐂 PROGRAMA BOI NA LINHA",
+    descricao: "Consulte e gerencie análises do Programa Boi na Linha.",
+    rota: "boi_na_linha",
+    labelBotao: "Abrir módulo",
+  },
+  {
+    id: "analise_imovel_rural",
+    titulo: "🌱 ANÁLISE AMBIENTAL DE IMÓVEL RURAL",
+    descricao: "Avalie conformidade ambiental e documentação rural.",
+    rota: "analise_imovel_rural",
+    labelBotao: "Abrir módulo",
+  },
+  {
+    id: "trabalho_escravo",
+    titulo: "⚖️ TRABALHO ESCRAVO",
+    descricao: "Verifique restrições trabalhistas na cadeia de fornecedores.",
+    rota: "trabalho_escravo",
+    labelBotao: "Abrir módulo",
+  },
+  {
+    id: "gestao_car_automatico",
+    titulo: "📝 GESTÃO CAR AUTOMÁTICO",
+    descricao: "Acompanhe consultas e atualizações da base CAR.",
+    rota: "gestao_car_automatico",
+    labelBotao: "Abrir módulo",
+  },
+];
+
+const TITULOS_ROTA: Record<AbaSistema, { titulo: string; descricao: string }> = {
+  inicio: {
+    titulo: "Início",
+    descricao: "Visão geral dos módulos do sistema.",
+  },
+  protocolo_primi: {
+    titulo: "🌿 PROTOCOLO PRIMI",
+    descricao: "Módulo de análise e acompanhamento do Protocolo PRIMI.",
+  },
+  boi_na_linha: {
+    titulo: "🐂 PROGRAMA BOI NA LINHA",
+    descricao: "Módulo do Programa Boi na Linha.",
+  },
+  analise_imovel_rural: {
+    titulo: "🌱 ANÁLISE AMBIENTAL DE IMÓVEL RURAL",
+    descricao: "Módulo de análise ambiental de imóvel rural.",
+  },
+  trabalho_escravo: {
+    titulo: "⚖️ TRABALHO ESCRAVO",
+    descricao: "Módulo de verificação de trabalho escravo.",
+  },
+  gestao_car_automatico: {
+    titulo: "📝 GESTÃO CAR AUTOMÁTICO",
+    descricao: "Módulo de gestão do CAR automático.",
+  },
+  config_usuarios: {
+    titulo: "👥 Configurações · Usuários",
+    descricao: "Cadastro, edição, perfis e permissões de usuários.",
+  },
+  config_auditoria: {
+    titulo: "🛡️ Configurações · Auditoria",
+    descricao: "Logs e histórico de ações no sistema.",
+  },
+  config_importar_banco: {
+    titulo: "🗄️ Configurações · Importar Banco de Dados",
+    descricao: "Atualização e importação de bases de dados.",
+  },
+  config_master_mapa: {
+    titulo: "🗺️ Master · Mapa de Módulos",
+    descricao: "Visão técnica de arquivos, rotas, endpoints e regras de cada módulo.",
+  },
+};
+
+const lerRotaSalva = (): AbaSistema => {
+  try {
+    const salva = window.localStorage.getItem(CHAVE_ROTA_SAFA) as AbaSistema | null;
+    return salva && salva in TITULOS_ROTA ? salva : "inicio";
+  } catch {
+    return "inicio";
+  }
+};
+
+const salvarRota = (rota: AbaSistema) => {
+  try {
+    window.localStorage.setItem(CHAVE_ROTA_SAFA, rota);
+  } catch {
+    // ignora falha de armazenamento
+  }
+};
+
+const limparRotaSalva = () => {
+  try {
+    window.localStorage.removeItem(CHAVE_ROTA_SAFA);
+  } catch {
+    // ignora falha de armazenamento
+  }
+};
+
+const AppContent: React.FC = () => {
+  const { isAuthenticated, isCheckingSession, user, logout } = useAuth();
+  const { toastInfo } = useToastContext();
+  const [rotaAtiva, setRotaAtiva] = useState<AbaSistema>(() => lerRotaSalva());
+  const [menuExpandido, setMenuExpandido] = useState(false);
+
+  useEffect(() => {
+    preloadAllPages();
+  }, []);
+
+  useEffect(() => {
+    setMenuExpandido(false);
+  }, [rotaAtiva]);
+
+  const handleSelecionarRota = (novaRota: AbaSistema) => {
+    setRotaAtiva(novaRota);
+    salvarRota(novaRota);
+    setMenuExpandido(false);
+  };
+
+  const handleLogout = async () => {
+    limparRotaSalva();
+    setRotaAtiva("inicio");
+    setMenuExpandido(false);
+    await logout();
+    toastInfo("Saiu do sistema.");
+  };
+
+  if (isCheckingSession) {
+    return (
+      <LoadingModal
+        isOpen={true}
+        title="Verificando sessão..."
+        subtitle="Consultando autenticação no servidor."
+      />
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <LoginPage />;
+  }
+
+  const usuarioTipado = user as {
+    id?: number;
+    name?: string;
+    login_id?: string;
+    tipo?: string;
+    acesso_car_automatico?: boolean;
+  } | null;
+
+  const nomeUsuario = usuarioTipado?.name || usuarioTipado?.login_id || "Usuário";
+  const infoRota = TITULOS_ROTA[rotaAtiva] || TITULOS_ROTA.inicio;
+  const ehMaster = usuarioTipado?.tipo === "master";
+  const podeAcessarConfig =
+    ehMaster || usuarioTipado?.tipo === "gerente";
+  const podeAcessarCarAutomatico =
+    podeAcessarConfig || Boolean(usuarioTipado?.acesso_car_automatico);
+
+  return (
+    <Sidebar
+      tituloSistema={SISTEMA_CONFIG.tituloComVersao}
+      subtituloSistema={SISTEMA_CONFIG.subtitulo}
+      itensMenu={ITENS_MENU_SAFA}
+      subItensConfig={SUBITENS_CONFIG_SAFA}
+      rotaAtiva={rotaAtiva}
+      onSelecionarRota={handleSelecionarRota}
+      usuario={usuarioTipado}
+      onLogout={handleLogout}
+    >
+      <AppHeader
+        titulo={infoRota.titulo}
+        descricao={infoRota.descricao}
+        perfil={usuarioTipado?.tipo}
+        versao={SISTEMA_CONFIG.versaoFormatada}
+        menuExpandido={menuExpandido}
+      />
+
+      {rotaAtiva === "inicio" ? (
+        <InicioPage
+          nomeUsuario={nomeUsuario}
+          atalhos={ATALHOS_INICIO}
+          onAbrirRota={(rota) => handleSelecionarRota(rota as AbaSistema)}
+        />
+      ) : (
+        <>
+          {/* ######################################## */}
+          {/* ############## PAGINAS ################# */}
+          {/* ######################################## */}
+          {rotaAtiva === "protocolo_primi" && <ProtocoloPrimiPage />}
+
+          {rotaAtiva === "boi_na_linha" && <BoiNaLinhaPage />}
+
+          {rotaAtiva === "trabalho_escravo" && <TrabalhoEscravoPage />}
+
+          {rotaAtiva === "analise_imovel_rural" && <AnaliseImovelRuralPage />}
+
+          {rotaAtiva === "gestao_car_automatico" &&
+            (podeAcessarCarAutomatico ? (
+              <CarAutomaticoPage
+                usuarioLogadoTipo={usuarioTipado?.tipo}
+                onIrParaAuditoriaGeral={
+                  podeAcessarConfig
+                    ? () => handleSelecionarRota("config_auditoria")
+                    : undefined
+                }
+              />
+            ) : (
+              <section>
+                <h1>Acesso negado</h1>
+                <p>
+                  Seu perfil não possui permissão para acessar a Gestão CAR
+                  Automático.
+                </p>
+              </section>
+            ))}
+
+          {rotaAtiva === "config_usuarios" &&
+            (podeAcessarConfig ? (
+              <UsuariosPage
+                usuarioLogadoId={usuarioTipado?.id}
+                usuarioLogadoLogin={usuarioTipado?.login_id}
+                usuarioLogadoTipo={usuarioTipado?.tipo}
+              />
+            ) : (
+              <section>
+                <h1>Acesso negado</h1>
+                <p>Seu perfil não tem permissão para acessar esta tela.</p>
+              </section>
+            ))}
+
+          {rotaAtiva === "config_auditoria" &&
+            (podeAcessarConfig ? (
+              <AuditoriaPage />
+            ) : (
+              <section>
+                <h1>Acesso negado</h1>
+                <p>Seu perfil não tem permissão para acessar esta tela.</p>
+              </section>
+            ))}
+
+          {rotaAtiva === "config_master_mapa" &&
+            (ehMaster ? (
+              <MasterMapaPage />
+            ) : (
+              <section>
+                <h1>Acesso negado</h1>
+                <p>Apenas usuários com perfil Master podem acessar esta tela.</p>
+              </section>
+            ))}
+
+          {/* Fallback temporário para rotas ainda não implementadas */}
+          {rotaAtiva !== "protocolo_primi" &&
+            rotaAtiva !== "boi_na_linha" &&
+            rotaAtiva !== "trabalho_escravo" &&
+            rotaAtiva !== "analise_imovel_rural" &&
+            rotaAtiva !== "gestao_car_automatico" &&
+            rotaAtiva !== "config_usuarios" &&
+            rotaAtiva !== "config_auditoria" &&
+            rotaAtiva !== "config_master_mapa" && (
+              <section>
+                <h1>{infoRota.titulo}</h1>
+                <p>{infoRota.descricao}</p>
+              </section>
+            )}
+        </>
+      )}
+    </Sidebar>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <ToastProvider>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </ToastProvider>
+  );
+};
+
+export default App;

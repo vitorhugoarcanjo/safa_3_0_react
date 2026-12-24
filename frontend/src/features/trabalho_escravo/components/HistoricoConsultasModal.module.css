@@ -1,0 +1,16 @@
+/* frontend/src/features/trabalho_escravo/components/HistoricoConsultasModal.module.css */
+.lista { composes: lista from "../../../styles/historico-consultas.module.css"; }
+.cardConsulta { composes: cardConsulta from "../../../styles/historico-consultas.module.css"; }
+.topoCard { composes: topoCard from "../../../styles/historico-consultas.module.css"; }
+.metaGrupo { composes: metaGrupo from "../../../styles/historico-consultas.module.css"; }
+.metaItem { composes: metaItem from "../../../styles/historico-consultas.module.css"; }
+.badgeStatus { composes: badgeStatus from "../../../styles/historico-consultas.module.css"; }
+.statusRestricao { composes: statusRestricao from "../../../styles/historico-consultas.module.css"; }
+.statusNeutro { composes: statusNeutro from "../../../styles/historico-consultas.module.css"; }
+.boxCar { composes: boxCar from "../../../styles/historico-consultas.module.css"; }
+.rotulo { composes: rotulo from "../../../styles/historico-consultas.module.css"; }
+.valorDestaque { composes: valorDestaque from "../../../styles/historico-consultas.module.css"; }
+.estadoVazio { composes: estadoVazio from "../../../styles/historico-consultas.module.css"; }
+.tituloEstado { composes: tituloEstado from "../../../styles/historico-consultas.module.css"; }
+.textoEstado { composes: textoEstado from "../../../styles/historico-consultas.module.css"; }
+.skeleton { composes: skeleton from "../../../styles/historico-consultas.module.css"; }

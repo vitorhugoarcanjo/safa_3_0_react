@@ -1,0 +1,152 @@
+/* backend/templates/car_automatico/monitoramento_email.css */
+.mon-wrap {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #1e293b;
+    max-width: 960px;
+    margin: 16px auto 0;
+}
+
+.mon-header {
+    background-color: #0b2a45;
+    color: #ffffff;
+    padding: 20px;
+    border-radius: 12px 12px 0 0;
+    text-align: center;
+}
+
+.mon-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.mon-header p {
+    margin: 6px 0 0 0;
+    font-size: 12px;
+    color: #e2e8f0;
+}
+
+.mon-body {
+    background-color: #f8fafc;
+    padding: 18px;
+    border: 1px solid #e9edf4;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+}
+
+.mon-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+}
+
+.mon-head-row {
+    background-color: #1e6f9f;
+    color: #ffffff;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.mon-th {
+    padding: 10px 8px;
+    text-align: left;
+    font-weight: 700;
+    color: #ffffff;
+    vertical-align: middle;
+}
+
+.mon-th--avaliacao {
+    width: 96px;
+    text-align: center;
+}
+
+.mon-th--codigo {
+    width: 130px;
+}
+
+.mon-th--nome {
+    width: 170px;
+}
+
+.mon-th--situacao {
+    width: 130px;
+}
+
+.mon-th--apf {
+    width: 110px;
+}
+
+.mon-th--embargos {
+    width: 150px;
+}
+
+.mon-th--desmatamento {
+    width: 174px;
+}
+
+.mon-row {
+    border-bottom: 1px solid #e9edf4;
+    font-size: 12px;
+}
+
+.mon-row--ok {
+    background-color: #f0fdf4;
+}
+
+.mon-row--erro {
+    background-color: #fef2f2;
+}
+
+.mon-td {
+    padding: 10px 8px;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.mon-td--status {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.mon-codigo {
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+}
+
+.mon-nome {
+    color: #1e293b;
+}
+
+.mon-ok {
+    color: #16a34a;
+    font-weight: 700;
+}
+
+.mon-erro {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.mon-neutro {
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.mon-legenda {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background-color: #f1f5f9;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #475569;
+}
+
+.mon-footer {
+    text-align: center;
+    padding: 14px;
+    font-size: 11px;
+    color: #94a3b8;
+}

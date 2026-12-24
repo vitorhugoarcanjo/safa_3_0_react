@@ -1,0 +1,56 @@
+/* frontend/src/features/trabalho_escravo/pages/TrabalhoEscravoPage.module.css
+
+   Estrutura, cards, resultado e barra de ações vêm da base compartilhada das telas de
+   consulta (styles/tela-consulta.module.css). Aqui ficam só as particularidades desta tela. */
+
+.telaShell { composes: telaShell from "../../../styles/tela-consulta.module.css"; }
+.conteudoPrincipal { composes: conteudoPrincipal from "../../../styles/tela-consulta.module.css"; }
+.blocoBase { composes: blocoBase from "../../../styles/tela-consulta.module.css"; }
+.blocoResultado { composes: blocoResultado from "../../../styles/tela-consulta.module.css"; }
+.resultadoTopo { composes: resultadoTopo from "../../../styles/tela-consulta.module.css"; }
+.estadoGuia { composes: estadoGuia from "../../../styles/tela-consulta.module.css"; }
+.barraAcoesTela { composes: barraAcoesTela from "../../../styles/tela-consulta.module.css"; }
+.botoesAcao { composes: botoesAcao from "../../../styles/tela-consulta.module.css"; }
+.dicaBarra { composes: dicaBarra from "../../../styles/tela-consulta.module.css"; }
+
+/* Particularidades do Trabalho Escravo: campo único e tabela de resultados */
+.campoInputWrap {
+  width: 100%;
+  max-width: 460px;
+}
+
+.tabelaWrap {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.tabela th,
+.tabela td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--borda-suave);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabela th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--superficie-sutil);
+  color: var(--texto-principal);
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .campoInputWrap {
+    max-width: 100%;
+  }
+}

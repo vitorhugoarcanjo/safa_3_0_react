@@ -1,0 +1,169 @@
+<!-- backend/templates/protocolo_primi/relatorio.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="{{ css_href }}">
+</head>
+
+<body class="{{ 'linux' if is_linux else 'windows' }}">
+    <div class="border">
+        <div class="container">
+            <table class="header-table">
+                <tr>
+                    <td class="logo-col">
+                        <div class="logo_container">
+                            {{ imagem_base64 | safe }}
+                        </div>
+                    </td>
+                    <td class="contato">
+                        <strong>PLANATEC FLORESTAL</strong><br><br>
+                        Fone: (65) 3622-4718<br>
+                        E-mail: contato@planatecflorestal.com.br
+                    </td>
+                </tr>
+            </table>
+
+            <div class="h1">
+                <h1>RELATÓRIO<br>PROTOCOLO PRIMI</h1>
+            </div>
+
+            <div class="informacoes_cad">
+                <div><strong>Imóvel Analisado:</strong> {{ dados['NOMEPROPRI'] or '-' }}</div>
+                <div><strong>CAR Federal:</strong> {{ dados['CODIGO_CAR'] or '-' }}</div>
+                <div><strong>CAR Estadual:</strong> {{ dados['NUMEROESTA'] or '-' }}</div>
+                <div>
+                    <strong>Coordenada Referência:</strong>
+                    Latitude: {{ dados['coordenada_LATITUDE'] or '-' }} &nbsp;&nbsp;
+                    Longitude: {{ dados['coordenada_LONGITUDE'] or '-' }}
+                </div>
+            </div>
+
+            <h2 class="{{ 'reprovado' if 'REPROVADO' in (dados.status_geral or '').upper() else 'aprovado' }}">
+                {{ dados.status_geral }}
+            </h2>
+
+            <div class="informacoes_validacoes">
+                <div>
+                    <strong>CADASTRO AMBIENTAL RURAL</strong>
+                    <p>{{ dados.mensagem_base_cadastral | replace('\n', '<br>') | safe }}</p>
+                </div>
+
+                <div>
+                    <strong>VALIDAÇÃO ÁREA DO CADASTRO AMBIENTAL RURAL</strong>
+                    <p>{{ dados.mensagem_area_ha | replace('\n', '<br>') | safe }}</p>
+                </div>
+
+                <div>
+                    <strong>EMBARGOS</strong>
+                    <p>{{ dados.mensagem_embargos | replace('\n', '<br>') | safe }}</p>
+                </div>
+
+                <div>
+                    <strong>TERRAS INDÍGENAS</strong>
+                    <p>{{ dados.mensagem_terras_indigenas | replace('\n', '<br>') | safe }}</p>
+                </div>
+
+                <div>
+                    <strong>PRODES</strong>
+                    <p>{{ dados.mensagem_prodes | replace('\n', '<br>') | safe }}</p>
+                </div>
+
+                <div>
+                    <strong>QUILOMBOS</strong>
+                    <p>{{ dados.mensagem_quilombos | replace('\n', '<br>') | safe }}</p>
+                </div>
+
+                <div>
+                    <strong>UNIDADE CONSERVAÇÃO</strong>
+                    <p>{{ dados.mensagem_unidade_conservacao | replace('\n', '<br>') | safe }}</p>
+                </div>
+
+                <div>
+                    <strong>PRODUTIVIDADE</strong>
+                    {% if resultados.PRODUTIVIDADE and resultados.PRODUTIVIDADE[0] and resultados.PRODUTIVIDADE[0].preview %}
+                    <table class="dados-tabela">
+                        <thead>
+                            <tr>
+                                {% for coluna in resultados.PRODUTIVIDADE[0].colunas %}
+                                <th>{{ coluna }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for linha in resultados.PRODUTIVIDADE[0].preview %}
+                            <tr>
+                                {% for valor in linha %}
+                                <td style="text-align: right;">{{ valor }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p>Nenhum dado de produtividade disponível.</p>
+                    {% endif %}
+                </div>
+
+                {% if incluir_no_relatorio and calculos_relatorio %}
+                <div>
+                    <strong>Lista de Cálculos de Distância Incluídos no Relatório</strong>
+                    <table class="dados-tabela">
+                        <thead>
+                            <tr>
+                                <th>Origem</th>
+                                <th>Destino</th>
+                                <th>Distância (km)</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for origem, destino, distancia, status, aprovado in calculos_relatorio %}
+                            <tr>
+                                <td>{{ origem }}</td>
+                                <td>{{ destino }}</td>
+                                <td style="text-align: right;">
+                                    {% if distancia is number %}
+                                        {{ "%.2f"|format(distancia) }}
+                                    {% else %}
+                                        {{ distancia or "-" }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="{{ 'reprovado' if '✖' in status else 'aprovado' }}">
+                                        {{ status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                {% if lista_validacoes_trabalho_escravo %}
+                <div>
+                    <strong>Validações de Trabalho Escravo dos CNPJs Pesquisados</strong>
+                    <ul>
+                        {% for val in lista_validacoes_trabalho_escravo %}
+                        <li>
+                            <span class="{{ 'reprovado' if 'REPROVADO' in (val.mensagem or '').upper() else 'aprovado' }}">
+                                {{ val.cnpj }}: {{ val.mensagem }}
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if usar_rodape_no_html %}
+    <footer class="fixed-footer">
+        Gerado em: {{ data_atual }}, Usuário: {{ nome_usuario }}<br>
+        <span class="fixed-footer-base">{{ info_base }}</span>
+    </footer>
+    {% endif %}
+</body>
+</html>

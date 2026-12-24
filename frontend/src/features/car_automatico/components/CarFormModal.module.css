@@ -1,0 +1,267 @@
+/* frontend/src/features/car_automatico/components/CarFormModal.module.css */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay, rgba(9, 22, 15, 0.62));
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: var(--z-modal, 900);
+  animation: fadeBackdrop 0.16s ease-out;
+}
+
+.modalCard {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--superficie-card);
+  border-radius: var(--raio-card);
+  border: 1px solid var(--borda-suave);
+  box-shadow: var(--sombra-modal);
+  animation: slideModal 0.18s ease-out;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--borda-suave);
+  background: var(--superficie-sutil);
+}
+
+.modalHeader h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+}
+
+.modalSubtitulo {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--texto-secundario);
+}
+
+.closeModalBtn {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--raio-item);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  color: var(--texto-secundario);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease;
+}
+
+.closeModalBtn:hover:not(:disabled) {
+  background: var(--superficie-fundo);
+  border-color: var(--borda-suave);
+  color: var(--texto-principal);
+}
+
+.closeModalBtn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.closeModalBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  padding: 20px;
+}
+
+.colSpan2 {
+  grid-column: span 2;
+}
+
+.dicaCampo {
+  margin: -6px 0 0;
+  font-size: 0.76rem;
+  color: var(--texto-secundario);
+}
+
+.fieldsetConsultas {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--raio-item);
+  border: 1px solid var(--borda-suave);
+  background: var(--superficie-sutil);
+}
+
+.fieldsetConsultas legend {
+  padding: 0 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--texto-principal);
+}
+
+.checkboxGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  margin-top: 4px;
+}
+
+.checkboxRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--raio-item);
+  background: var(--superficie-sutil);
+  border: 1px solid var(--borda-suave);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--texto-principal);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.checkboxRowCompact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--texto-principal);
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkboxRow:hover {
+  border-color: var(--border-strong);
+}
+
+.checkboxRow input[type="checkbox"],
+.checkboxRowCompact input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.checkboxRow label {
+  cursor: pointer;
+  user-select: none;
+}
+
+.modalFooter {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px solid var(--borda-suave);
+}
+
+.submodalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: var(--z-modal-confirmacao, 950);
+  animation: fadeBackdrop 0.14s ease-out;
+}
+
+.submodalCard {
+  width: 100%;
+  max-width: 420px;
+  background: var(--superficie-card);
+  border-radius: var(--raio-card);
+  border: 1px solid var(--borda-suave);
+  box-shadow: var(--sombra-modal);
+  overflow: hidden;
+  animation: slideModal 0.16s ease-out;
+}
+
+.submodalHeader {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--borda-suave);
+  background: var(--superficie-sutil);
+}
+
+.submodalHeader h4 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+}
+
+.submodalTexto {
+  margin: 0;
+  padding: 16px 18px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--texto-secundario);
+}
+
+.submodalFooter {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 12px 18px 16px;
+}
+
+@keyframes fadeBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideModal {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .formGrid {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .colSpan2 {
+    grid-column: span 1;
+  }
+
+  .modalFooter,
+  .submodalFooter {
+    flex-direction: column;
+  }
+
+  .modalFooter > *,
+  .submodalFooter > * {
+    width: 100%;
+  }
+}

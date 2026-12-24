@@ -1,0 +1,60 @@
+<!-- backend/templates/car_automatico/monitoramento_email.html -->
+<div class="mon-wrap">
+    <div class="mon-header">
+        <h2>📊 Monitoramento Básico de CARs</h2>
+        <p>Gerado em {{ data_atual }}</p>
+    </div>
+
+    <div class="mon-body">
+        <table class="mon-table">
+            <thead>
+                <tr class="mon-head-row">
+                    <th class="mon-th mon-th--avaliacao">AVALIAÇÃO</th>
+                    <th class="mon-th mon-th--codigo">CÓDIGO</th>
+                    <th class="mon-th mon-th--nome">NOME</th>
+                    <th class="mon-th mon-th--situacao">SITUAÇÃO</th>
+                    <th class="mon-th mon-th--apf">APF</th>
+                    <th class="mon-th mon-th--embargos">EMBARGOS</th>
+                    <th class="mon-th mon-th--desmatamento">DESMATAMENTO</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in itens %}
+                <tr class="mon-row {{ 'mon-row--erro' if item.avaliacao == '❌' else 'mon-row--ok' }}">
+                    <td class="mon-td mon-td--status {{ 'mon-erro' if item.avaliacao == '❌' else 'mon-ok' }}">
+                        {{ item.avaliacao }}
+                    </td>
+                    <td class="mon-td mon-codigo">
+                        {{ item.car_estadual }}
+                    </td>
+                    <td class="mon-td mon-nome">
+                        {{ item.nome_proprietario or '—' }}
+                    </td>
+                    <td class="mon-td {{ 'mon-erro' if item.car_reprovado else 'mon-ok' }}">
+                        {{ item.status_car }}
+                    </td>
+                    <td class="mon-td {{ 'mon-erro' if item.apf_reprovado else 'mon-ok' }}">
+                        {{ item.status_apf }}
+                    </td>
+                    <td class="mon-td {{ 'mon-erro' if item.embargos else 'mon-neutro' }}">
+                        {{ item.embargos or '—' }}
+                    </td>
+                    <td class="mon-td {{ 'mon-erro' if item.desmatamento else 'mon-neutro' }}">
+                        {{ item.desmatamento or '—' }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="mon-legenda">
+            <strong>📋 Legenda:</strong><br>
+            ✅ <strong>Aprovado</strong> — Sem restrições<br>
+            ❌ <strong>Reprovado</strong> — Com restrições (verificar colunas em vermelho)
+        </div>
+
+        <div class="mon-footer">
+            Gerado automaticamente pelo SAFA — Planatec Florestal
+        </div>
+    </div>
+</div>

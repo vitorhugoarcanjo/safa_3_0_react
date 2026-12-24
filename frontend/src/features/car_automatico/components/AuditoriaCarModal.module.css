@@ -1,0 +1,292 @@
+/* frontend/src/features/car_automatico/components/AuditoriaCarModal.module.css */
+.conteudoModal {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.estadoVazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 32px 18px;
+  text-align: center;
+  color: var(--texto-secundario);
+  font-size: 0.86rem;
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-card);
+  background: var(--superficie-sutil);
+  flex: 1 1 auto;
+}
+
+.listaEventos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.cardEvento {
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-card);
+  background: var(--superficie-elevada, var(--superficie-sutil));
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cardResumoBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  transition: background-color 0.14s ease;
+}
+
+.cardResumoBtn:hover:not(:disabled) {
+  background: var(--superficie-sutil);
+}
+
+.cardResumoBtn:disabled {
+  cursor: default;
+}
+
+.cardMetaPrincipal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.cardDireita {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.alvoDestaque,
+.executorInline {
+  font-size: 0.84rem;
+  color: var(--texto-principal);
+}
+
+.executorInline {
+  color: var(--texto-secundario);
+}
+
+.contadorDiff {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--superficie-sutil);
+  color: var(--texto-secundario);
+  border: 1px solid var(--borda-suave);
+}
+
+.dataHora {
+  font-size: 0.78rem;
+  color: var(--texto-secundario);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.iconeToggle {
+  display: inline-flex;
+  align-items: center;
+  color: var(--texto-secundario);
+}
+
+.badgeEvento {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badgeCriado {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+  border: 1px solid rgba(22, 163, 74, 0.25);
+}
+
+.badgeEditado {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+}
+
+.badgeReativado {
+  background: rgba(13, 148, 136, 0.12);
+  color: #0f766e;
+  border: 1px solid rgba(13, 148, 136, 0.25);
+}
+
+.badgeInativado {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+}
+
+.resumoGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 10px 14px 12px;
+  border-top: 1px dashed var(--borda-suave);
+  font-size: 0.8rem;
+}
+
+.resumoItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.resumoRotulo {
+  color: var(--texto-secundario);
+}
+
+.resumoValor {
+  color: var(--texto-principal);
+  font-weight: 600;
+}
+
+.diffContainer {
+  padding: 10px 14px 12px;
+  border-top: 1px dashed var(--borda-suave);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.diffLinha {
+  display: grid;
+  grid-template-columns: 145px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.diffCampo {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--texto-principal);
+}
+
+.diffColunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.boxAntes,
+.boxDepois {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--raio-item, 6px);
+  font-size: 0.82rem;
+  min-width: 0;
+}
+
+.boxAntes {
+  background: rgba(220, 38, 38, 0.07);
+  border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+.boxDepois {
+  background: rgba(22, 163, 74, 0.08);
+  border: 1px solid rgba(22, 163, 74, 0.22);
+}
+
+.tagMini {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.72;
+  flex-shrink: 0;
+}
+
+.valorTexto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--texto-principal);
+  font-weight: 500;
+}
+
+.setaDiff {
+  color: var(--texto-secundario);
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .listaEventos {
+    gap: 6px;
+    padding-right: 0;
+  }
+
+  .cardResumoBtn {
+    padding: 9px 11px;
+    align-items: flex-start;
+  }
+
+  .alvoDestaque,
+  .executorInline,
+  .resumoGrid {
+    font-size: 0.78rem;
+  }
+
+  .dataHora {
+    font-size: 0.74rem;
+  }
+
+  .diffContainer,
+  .resumoGrid {
+    padding: 8px 11px 10px;
+  }
+
+  .diffLinha {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .diffCampo {
+    font-size: 0.78rem;
+  }
+
+  .diffColunas {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .boxAntes,
+  .boxDepois {
+    padding: 5px 8px;
+    font-size: 0.78rem;
+  }
+
+  .setaDiff {
+    transform: rotate(90deg);
+    justify-self: center;
+  }
+}
