@@ -58,7 +58,7 @@ export function HistoricoConsultasModal<TPayload = unknown>({
     >
       {carregando ? (
         <div className={styles.estadoVazio}>
-          <p className={styles.textoEstado}>Carregando...</p>
+          <p className={styles.textoEstado}>Carregando últimas consultas...</p>
         </div>
       ) : itens.length === 0 ? (
         <div className={styles.estadoVazio}>

@@ -5,7 +5,11 @@ from flask import Blueprint, request
 
 from backend.middlewares.auth_middleware import get_current_user, roles_required
 from backend.routes.auditoria.service import listar_auditoria_geral
-from backend.routes.auditoria.validators import validar_filtro_user_id, validar_limite
+from backend.routes.auditoria.validators import (
+    validar_filtro_user_id,
+    validar_limite,
+    validar_somente_consultas,
+)
 from backend.utils.responses import api_erro, api_ok
 
 auditoria_bp = Blueprint("auditoria", __name__)
@@ -28,5 +32,8 @@ def consultar_auditoria():
         filtro_user_id=filtro_user_id,
         busca=request.args.get("busca"),
         limite=limite,
+        somente_consultas=validar_somente_consultas(
+            request.args.get("somente_consultas")
+        ),
     )
     return api_ok(data=resultado)

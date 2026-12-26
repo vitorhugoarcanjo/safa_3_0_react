@@ -15,6 +15,11 @@ def validar_filtro_user_id(valor_raw: str | None) -> tuple[bool, int | None, str
         return False, None, "Filtro de usuário inválido."
 
 
+def validar_somente_consultas(valor_raw: str | None) -> bool:
+    """Interpreta flag opcional para restringir a auditoria às consultas."""
+    return str(valor_raw or "").strip().lower() in {"1", "true", "sim", "yes"}
+
+
 def validar_limite(limite: int | None, padrao: int = 200, maximo: int = 1000) -> int:
     """Normaliza limite de registros com segurança."""
     if limite is None:

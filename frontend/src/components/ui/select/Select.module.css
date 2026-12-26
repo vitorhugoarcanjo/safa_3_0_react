@@ -26,3 +26,13 @@
 .chevron svg {
   display: block;
 }
+
+@media (max-width: 768px) {
+  .selectWrap .select {
+    padding-right: 26px;
+  }
+
+  .chevron {
+    right: 6px;
+  }
+}

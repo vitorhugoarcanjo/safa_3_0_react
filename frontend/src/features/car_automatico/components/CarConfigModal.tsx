@@ -211,6 +211,7 @@ export const CarConfigModal: React.FC<CarConfigModalProps> = ({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className={styles.formBody} noValidate>
+            <div className={styles.formCampos}>
             <section className={styles.secaoBloco}>
               <div className={styles.secaoTopo}>
                 <h4 className={styles.secaoTitulo}>Envio Automático</h4>
@@ -395,6 +396,7 @@ export const CarConfigModal: React.FC<CarConfigModalProps> = ({
                 </div>
               </section>
             )}
+            </div>
 
             <div className={styles.modalFooter}>
               <Button

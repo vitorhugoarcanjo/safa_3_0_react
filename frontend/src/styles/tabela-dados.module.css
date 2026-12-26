@@ -116,14 +116,24 @@
   text-overflow: ellipsis;
 }
 
+/* Na tabela de colunas fixas o texto usa a largura da célula, sem teto solto. */
+.tabelaFixa .textoTruncado,
+.tabelaFixa .textoTruncadoLargo {
+  max-width: 100%;
+}
+
 @media (max-width: 1024px) {
   .tabelaFixa { min-width: 0; }
 }
 
 @media (max-width: 1024px) {
-  .tabela { min-width: 920px; font-size: 0.8rem; }
+  .tabela { min-width: 920px; font-size: 0.76rem; }
+  .tabela th {
+    height: 36px;
+    font-size: 0.64rem;
+  }
   .tabela th,
-  .tabela td { padding: 9px 10px; }
+  .tabela td { padding: 8px 8px; }
 
   .textoTruncado { --largura-max: 160px; }
   .textoTruncadoLargo { --largura-max: 200px; }
@@ -136,6 +146,30 @@
     z-index: 1;
     box-shadow: -10px 0 12px -10px color-mix(in srgb, var(--floresta-900) 28%, transparent);
   }
+}
+
+@media (max-width: 768px) {
+  .tabela { font-size: 0.72rem; }
+  .tabela th {
+    height: 34px;
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+  }
+  .tabela th,
+  .tabela td { padding: 7px 7px; }
+
+  .textoTruncado { --largura-max: 140px; }
+  .textoTruncadoLargo { --largura-max: 170px; }
+}
+
+@media (max-width: 640px) {
+  .tabela { font-size: 0.68rem; }
+  .tabela th {
+    height: 32px;
+    font-size: 0.58rem;
+  }
+  .tabela th,
+  .tabela td { padding: 6px 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,7 +3,7 @@
 // --- Raiz da aplicação (auth + pós-login) ---
 ////////////////////////////////////////////
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 import { AppHeader } from "./components/layout/AppHeader";
 import { SISTEMA_CONFIG } from "./config/settings";
@@ -18,6 +18,11 @@ import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { ToastProvider, useToastContext } from "./contexts/ToastContext";
 import { LoginPage } from "./features/auth/pages/LoginPage";
 import { AuditoriaPage } from "./features/auditoria/pages/AuditoriaPage";
+import {
+  lerPedidoReconsultaDaUrl,
+  limparParametrosReconsultaDaUrl,
+  type PedidoReconsultaAuditoria,
+} from "./features/auditoria/reconsulta";
 import { CarAutomaticoPage } from "./features/car_automatico/pages/CarAutomaticoPage";
 import {
   InicioPage,
@@ -102,7 +107,7 @@ const TITULOS_ROTA: Record<AbaSistema, { titulo: string; descricao: string }> = 
   },
   config_auditoria: {
     titulo: "🛡️ Configurações · Auditoria",
-    descricao: "Logs e histórico de ações no sistema.",
+    descricao: "Histórico das consultas realizadas nos módulos.",
   },
   config_importar_banco: {
     titulo: "🗄️ Configurações · Importar Banco de Dados",
@@ -116,6 +121,11 @@ const TITULOS_ROTA: Record<AbaSistema, { titulo: string; descricao: string }> = 
 
 const lerRotaSalva = (): AbaSistema => {
   try {
+    const daSessao = window.sessionStorage.getItem(
+      CHAVE_ROTA_SAFA
+    ) as AbaSistema | null;
+    if (daSessao && daSessao in TITULOS_ROTA) return daSessao;
+
     const salva = window.localStorage.getItem(CHAVE_ROTA_SAFA) as AbaSistema | null;
     return salva && salva in TITULOS_ROTA ? salva : "inicio";
   } catch {
@@ -123,8 +133,17 @@ const lerRotaSalva = (): AbaSistema => {
   }
 };
 
+const salvarRotaSessao = (rota: AbaSistema) => {
+  try {
+    window.sessionStorage.setItem(CHAVE_ROTA_SAFA, rota);
+  } catch {
+    // ignora falha de armazenamento
+  }
+};
+
 const salvarRota = (rota: AbaSistema) => {
   try {
+    window.sessionStorage.setItem(CHAVE_ROTA_SAFA, rota);
     window.localStorage.setItem(CHAVE_ROTA_SAFA, rota);
   } catch {
     // ignora falha de armazenamento
@@ -133,6 +152,7 @@ const salvarRota = (rota: AbaSistema) => {
 
 const limparRotaSalva = () => {
   try {
+    window.sessionStorage.removeItem(CHAVE_ROTA_SAFA);
     window.localStorage.removeItem(CHAVE_ROTA_SAFA);
   } catch {
     // ignora falha de armazenamento
@@ -140,10 +160,16 @@ const limparRotaSalva = () => {
 };
 
 const AppContent: React.FC = () => {
-  const { isAuthenticated, isCheckingSession, user, logout } = useAuth();
+  const { isAuthenticated, isCheckingSession, bootstrapped, user, logout } =
+    useAuth();
   const { toastInfo } = useToastContext();
-  const [rotaAtiva, setRotaAtiva] = useState<AbaSistema>(() => lerRotaSalva());
+  const [pedidoInicialUrl] = useState(() => lerPedidoReconsultaDaUrl());
+  const [rotaAtiva, setRotaAtiva] = useState<AbaSistema>(() =>
+    pedidoInicialUrl ? pedidoInicialUrl.modulo : lerRotaSalva()
+  );
   const [menuExpandido, setMenuExpandido] = useState(false);
+  const [reconsultaPendente, setReconsultaPendente] =
+    useState<PedidoReconsultaAuditoria | null>(() => pedidoInicialUrl);
 
   useEffect(() => {
     preloadAllPages();
@@ -153,11 +179,24 @@ const AppContent: React.FC = () => {
     setMenuExpandido(false);
   }, [rotaAtiva]);
 
+  useEffect(() => {
+    if (!pedidoInicialUrl) return;
+    salvarRotaSessao(pedidoInicialUrl.modulo);
+  }, [pedidoInicialUrl]);
+
   const handleSelecionarRota = (novaRota: AbaSistema) => {
     setRotaAtiva(novaRota);
     salvarRota(novaRota);
     setMenuExpandido(false);
+    setReconsultaPendente((atual) =>
+      atual && atual.modulo !== novaRota ? null : atual
+    );
   };
+
+  const consumirReconsulta = useCallback(() => {
+    setReconsultaPendente(null);
+    limparParametrosReconsultaDaUrl();
+  }, []);
 
   const handleLogout = async () => {
     limparRotaSalva();
@@ -167,7 +206,7 @@ const AppContent: React.FC = () => {
     toastInfo("Saiu do sistema.");
   };
 
-  if (isCheckingSession) {
+  if (isCheckingSession && !bootstrapped) {
     return (
       <LoadingModal
         isOpen={true}
@@ -227,13 +266,49 @@ const AppContent: React.FC = () => {
           {/* ######################################## */}
           {/* ############## PAGINAS ################# */}
           {/* ######################################## */}
-          {rotaAtiva === "protocolo_primi" && <ProtocoloPrimiPage />}
+          {rotaAtiva === "protocolo_primi" && (
+            <ProtocoloPrimiPage
+              reconsultaInicial={
+                reconsultaPendente?.modulo === "protocolo_primi"
+                  ? reconsultaPendente
+                  : null
+              }
+              onReconsultaConsumida={consumirReconsulta}
+            />
+          )}
 
-          {rotaAtiva === "boi_na_linha" && <BoiNaLinhaPage />}
+          {rotaAtiva === "boi_na_linha" && (
+            <BoiNaLinhaPage
+              reconsultaInicial={
+                reconsultaPendente?.modulo === "boi_na_linha"
+                  ? reconsultaPendente
+                  : null
+              }
+              onReconsultaConsumida={consumirReconsulta}
+            />
+          )}
 
-          {rotaAtiva === "trabalho_escravo" && <TrabalhoEscravoPage />}
+          {rotaAtiva === "trabalho_escravo" && (
+            <TrabalhoEscravoPage
+              reconsultaInicial={
+                reconsultaPendente?.modulo === "trabalho_escravo"
+                  ? reconsultaPendente
+                  : null
+              }
+              onReconsultaConsumida={consumirReconsulta}
+            />
+          )}
 
-          {rotaAtiva === "analise_imovel_rural" && <AnaliseImovelRuralPage />}
+          {rotaAtiva === "analise_imovel_rural" && (
+            <AnaliseImovelRuralPage
+              reconsultaInicial={
+                reconsultaPendente?.modulo === "analise_imovel_rural"
+                  ? reconsultaPendente
+                  : null
+              }
+              onReconsultaConsumida={consumirReconsulta}
+            />
+          )}
 
           {rotaAtiva === "gestao_car_automatico" &&
             (podeAcessarCarAutomatico ? (

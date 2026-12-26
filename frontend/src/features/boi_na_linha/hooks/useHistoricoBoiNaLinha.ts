@@ -196,6 +196,7 @@ export function useHistoricoBoiNaLinha(
     historicoSeqRef.current += 1;
     historicoAbortRef.current?.abort();
     setHistoricoAberto(false);
+    setCarregandoHistorico(false);
   };
 
   const reconsultarItem = async (item: ItemHistoricoBoiNaLinha) => {
@@ -207,6 +208,7 @@ export function useHistoricoBoiNaLinha(
     if ((!estadual && !federal) || bloqueado) return;
 
     setHistoricoAberto(false);
+    setCarregandoHistorico(false);
     await executarConsulta({
       carEstadual: estadual,
       carFederal: federal,
@@ -220,6 +222,7 @@ export function useHistoricoBoiNaLinha(
     historicoAbortRef.current?.abort();
     estadoVigentePorCar.clear();
     setHistoricoItens([]);
+    setCarregandoHistorico(false);
   };
 
   return {

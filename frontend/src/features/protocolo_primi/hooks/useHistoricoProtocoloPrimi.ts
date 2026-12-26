@@ -200,6 +200,7 @@ export function useHistoricoProtocoloPrimi(
     historicoSeqRef.current += 1;
     historicoAbortRef.current?.abort();
     setHistoricoAberto(false);
+    setCarregandoHistorico(false);
   };
 
   const reconsultarItem = async (item: ItemHistoricoProtocoloPrimi) => {
@@ -211,6 +212,7 @@ export function useHistoricoProtocoloPrimi(
     if ((!estadual && !federal) || bloqueado) return;
 
     setHistoricoAberto(false);
+    setCarregandoHistorico(false);
     await executarConsulta({
       carEstadual: estadual,
       carFederal: federal,
@@ -224,6 +226,7 @@ export function useHistoricoProtocoloPrimi(
     historicoAbortRef.current?.abort();
     estadoVigentePorCar.clear();
     setHistoricoItens([]);
+    setCarregandoHistorico(false);
   };
 
   return {

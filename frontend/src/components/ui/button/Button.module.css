@@ -19,6 +19,7 @@
   line-height: 1;
   letter-spacing: 0.01em;
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
   user-select: none;
   transition:
@@ -113,6 +114,13 @@
   height: 36px;
   padding: 0 14px;
   font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .sm {
+    padding: 0 8px;
+    font-size: 12px;
+  }
 }
 
 .lg {

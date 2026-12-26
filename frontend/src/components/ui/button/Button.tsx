@@ -26,6 +26,10 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   iconOnly?: boolean;
   isLoading?: boolean;
   loadingText?: string;
+  /** Quando informado, renderiza um link com o mesmo visual do botão. */
+  href?: string;
+  target?: string;
+  rel?: string;
 }
 
 const CLASSE_VARIANTE: Record<ButtonVariant, string> = {
@@ -52,6 +56,9 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   children,
   className = "",
+  href,
+  target,
+  rel,
   ...rest
 }) => {
   const classes = [
@@ -63,6 +70,21 @@ export const Button: React.FC<ButtonProps> = ({
   ]
     .filter(Boolean)
     .join(" ");
+
+  if (href && !disabled && !isLoading) {
+    return (
+      <a
+        href={href}
+        target={target}
+        rel={rel}
+        className={classes}
+        title={rest.title}
+        aria-label={rest["aria-label"]}
+      >
+        {children}
+      </a>
+    );
+  }
 
   return (
     <button

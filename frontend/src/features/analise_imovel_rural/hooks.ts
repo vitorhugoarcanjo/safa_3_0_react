@@ -149,6 +149,7 @@ export function useAnaliseImovelRural() {
     setErro("");
     setBuscou(false);
     setConjuntoInfoSelecionado(null);
+    toastSuccess("Consulta da Análise Ambiental limpa com sucesso.");
   };
 
   const abrirDescricaoConjunto = (conjunto: ConjuntoAccordionItem) => {
@@ -188,6 +189,7 @@ export function useAnaliseImovelRural() {
   const fecharHistorico = () => {
     historicoSeqRef.current += 1;
     setHistoricoAberto(false);
+    setCarregandoHistorico(false);
   };
 
   const reconsultarItem = async (item: ItemHistoricoAnaliseImovelRural) => {
@@ -196,6 +198,7 @@ export function useAnaliseImovelRural() {
     if ((!estadual && !federal) || carregando) return;
 
     setHistoricoAberto(false);
+    setCarregandoHistorico(false);
     await consultar({ carEstadual: estadual, carFederal: federal });
   };
 

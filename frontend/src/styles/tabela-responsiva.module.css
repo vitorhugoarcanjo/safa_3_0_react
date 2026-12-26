@@ -1,0 +1,90 @@
+/* frontend/src/styles/tabela-responsiva.module.css
+
+   Tabela no PC, cartões em tablet/celular. Decide pela largura DA ÁREA
+   (container query), então já desconta a barra lateral.
+
+   Na tela:  .tabelaWrap { composes: wrap from ".../tabela-responsiva.module.css"; }
+             .tabela     { composes: tabela from ".../tabela-responsiva.module.css"; }
+   No TSX:   cada <td> recebe data-label="Nome da coluna". */
+
+.wrap {
+  composes: tabelaWrap from "./tabela-dados.module.css";
+  container-type: inline-size;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.tabela {
+  composes: tabelaFixa from "./tabela-dados.module.css";
+}
+
+.wrap .tabela { min-width: 0; }
+
+/* Barra fina; o trilho pinta o canto ao lado do cabeçalho */
+.wrap.wrap::-webkit-scrollbar { width: 6px; }
+.wrap.wrap::-webkit-scrollbar-track {
+  background: linear-gradient(var(--superficie-sutil) 40px, transparent 40px);
+}
+
+/* ---------- Tablet e celular: cartões ---------- */
+@container (max-width: 860px) {
+  .wrap .tabela,
+  .tabela tbody { display: block; width: 100%; }
+
+  .tabela thead { display: none; }
+
+  .tabela tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 10px;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  .tabela tbody tr {
+    display: block;
+    min-width: 0;
+    padding: 6px 0;
+    border: 1px solid var(--borda-suave);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--linha-fundo);
+  }
+
+  .tabela tbody tr td {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 5px 12px;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .tabela tbody tr td::before {
+    content: attr(data-label);
+    color: var(--texto-secundario);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .tabela tbody tr td > * {
+    min-width: 0;
+    max-width: 100%;
+    margin-inline: 0;
+    justify-self: start;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .tabela td > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

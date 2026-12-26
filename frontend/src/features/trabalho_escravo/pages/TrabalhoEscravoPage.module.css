@@ -6,51 +6,40 @@
 .telaShell { composes: telaShell from "../../../styles/tela-consulta.module.css"; }
 .conteudoPrincipal { composes: conteudoPrincipal from "../../../styles/tela-consulta.module.css"; }
 .blocoBase { composes: blocoBase from "../../../styles/tela-consulta.module.css"; }
-.blocoResultado { composes: blocoResultado from "../../../styles/tela-consulta.module.css"; }
-.resultadoTopo { composes: resultadoTopo from "../../../styles/tela-consulta.module.css"; }
+.blocoResultadoTabela { composes: blocoResultadoTabela from "../../../styles/tela-consulta.module.css"; }
+.resultadoTopo {
+  composes: resultadoTopo from "../../../styles/tela-consulta.module.css";
+  margin: 0;
+  padding: 12px 16px;
+}
 .estadoGuia { composes: estadoGuia from "../../../styles/tela-consulta.module.css"; }
 .barraAcoesTela { composes: barraAcoesTela from "../../../styles/tela-consulta.module.css"; }
 .botoesAcao { composes: botoesAcao from "../../../styles/tela-consulta.module.css"; }
 .dicaBarra { composes: dicaBarra from "../../../styles/tela-consulta.module.css"; }
+.rotuloCompleto { composes: rotuloCompleto from "../../../styles/tela-consulta.module.css"; }
+.rotuloCurto { composes: rotuloCurto from "../../../styles/tela-consulta.module.css"; }
 
-/* Particularidades do Trabalho Escravo: campo único e tabela de resultados */
+.tabelaWrap { composes: tabelaWrap from "../../../styles/tabela-dados.module.css"; }
+.tabela { composes: tabela from "../../../styles/tabela-dados.module.css"; }
+
+/* Particularidade do Trabalho Escravo: um único campo de consulta */
 .campoInputWrap {
   width: 100%;
   max-width: 460px;
 }
 
-.tabelaWrap {
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-}
-
-.tabela {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.82rem;
-}
-
-.tabela th,
-.tabela td {
-  padding: 9px 10px;
-  border-bottom: 1px solid var(--borda-suave);
-  text-align: left;
-  white-space: nowrap;
-}
-
-.tabela th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: var(--superficie-sutil);
-  color: var(--texto-principal);
-  font-weight: 600;
+@media (max-width: 1024px) {
+  .resultadoTopo {
+    padding: 8px 12px;
+  }
 }
 
 @media (max-width: 768px) {
   .campoInputWrap {
     max-width: 100%;
+  }
+
+  .resultadoTopo {
+    padding: 8px 10px;
   }
 }

@@ -1,14 +1,18 @@
 // frontend/src/features/trabalho_escravo/pages/TrabalhoEscravoPage.tsx
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Button } from "../../../components/ui/button/Button";
 import { Input } from "../../../components/ui/input/Input";
 import { LoadingModal } from "../../../components/ui/loading/LoadingModal";
 import { HistoricoConsultasModal } from "../components/HistoricoConsultasModal";
 import type { ItemHistoricoTrabalhoEscravo } from "../types";
+import type { ConsultaPageReconsultaProps } from "../../auditoria/reconsulta";
 import { MAX_CPF_CNPJ_LENGTH, useTrabalhoEscravo } from "../hooks";
 import styles from "./TrabalhoEscravoPage.module.css";
 
-export const TrabalhoEscravoPage: React.FC = () => {
+export const TrabalhoEscravoPage: React.FC<ConsultaPageReconsultaProps> = ({
+  reconsultaInicial = null,
+  onReconsultaConsumida,
+}) => {
   const {
     termo,
     setTermo,
@@ -27,6 +31,29 @@ export const TrabalhoEscravoPage: React.FC = () => {
     fecharHistorico,
     reconsultarItem,
   } = useTrabalhoEscravo();
+  const reconsultaAuditoriaRef = useRef<string | null>(null);
+  const consultarRef = useRef(consultar);
+  consultarRef.current = consultar;
+
+  useEffect(() => {
+    if (!reconsultaInicial || reconsultaInicial.modulo !== "trabalho_escravo") {
+      return;
+    }
+    const chave = reconsultaInicial.cnpjcpf;
+    if (!chave || reconsultaAuditoriaRef.current === chave) return;
+
+    const timer = window.setTimeout(() => {
+      if (reconsultaAuditoriaRef.current === chave) return;
+      reconsultaAuditoriaRef.current = chave;
+      void consultarRef.current(chave).finally(() => {
+        onReconsultaConsumida?.();
+      });
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [reconsultaInicial, onReconsultaConsumida]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,7 +127,7 @@ export const TrabalhoEscravoPage: React.FC = () => {
           </form>
         </section>
 
-        <section className={`${styles.blocoBase} ${styles.blocoResultado}`}>
+        <section className={`${styles.blocoBase} ${styles.blocoResultadoTabela}`}>
           {!buscou ? (
             <div className={styles.estadoGuia}>
               <strong>Nenhuma consulta realizada ainda</strong>
@@ -199,9 +226,12 @@ export const TrabalhoEscravoPage: React.FC = () => {
             variant="secondary"
             size="sm"
             onClick={abrirHistorico}
-            disabled={carregando || carregandoHistorico}
+            isLoading={carregandoHistorico}
+            loadingText="Abrindo..."
+            disabled={carregando}
           >
-            Últimas consultas
+            <span className={styles.rotuloCompleto}>Últimas consultas</span>
+            <span className={styles.rotuloCurto}>Últimas</span>
           </Button>
         </div>
         <span className={styles.dicaBarra}>

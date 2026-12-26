@@ -14,6 +14,8 @@
 .botoesAcao { composes: botoesAcao from "../../../styles/tela-consulta.module.css"; }
 .dicaBarra { composes: dicaBarra from "../../../styles/tela-consulta.module.css"; }
 .iconeInfo { composes: iconeInfo from "../../../styles/tela-consulta.module.css"; }
+.rotuloCompleto { composes: rotuloCompleto from "../../../styles/tela-consulta.module.css"; }
+.rotuloCurto { composes: rotuloCurto from "../../../styles/tela-consulta.module.css"; }
 
-/* Formulário do PRIMI: 3 colunas (padrão da base), 2 no tablet, 1 no celular */
+/* Formulário do PRIMI: 3 colunas no desktop, no tablet e no celular */
 .gradeConsulta { composes: gradeConsulta from "../../../styles/tela-consulta.module.css"; }

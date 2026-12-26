@@ -286,7 +286,7 @@ export function useConsultaBoiNaLinha() {
     }
   };
 
-  const limpar = async () => {
+  const limpar = async (onLimpo?: () => void) => {
     if (carregando || excluindoId !== null) return;
 
     setExcluindoId("limpar_tudo");
@@ -294,6 +294,7 @@ export function useConsultaBoiNaLinha() {
       await limparTudoBoiNaLinha();
       if (!montadoRef.current) return;
       resetarCamposEEstado();
+      onLimpo?.();
       toastSuccess("Registros e CARs do Boi na Linha limpos com sucesso.");
     } catch (err) {
       if (!montadoRef.current) return;

@@ -1,9 +1,15 @@
 # backend/routes/auditoria/queries.py
 """Consultas e inserções SQL de auditoria em validacion.db."""
 
+import re
 from typing import Any
 
 from backend.models.auditoria.auditoria_pesquisa import criar_tabela_auditoria_pesquisa
+from backend.routes.auditoria.formatters import (
+    ACOES_CONSULTA,
+    MODULOS_CONSULTA,
+    resolver_modulos_filtro,
+)
 from backend.utils.database.db_validacion import get_db_connection
 
 ############################################
@@ -154,11 +160,20 @@ def buscar_registros_auditoria_geral(
     filtro_user_id: int | None = None,
     busca: str | None = None,
     limite: int = 200,
+    somente_consultas: bool = False,
 ) -> list[dict[str, Any]]:
     """Busca registros de auditoria para a tela geral com filtros."""
     criar_tabela_auditoria_pesquisa()
     condicoes: list[str] = []
     params: list[Any] = []
+
+    if somente_consultas:
+        placeholders_acoes = ",".join("?" for _ in ACOES_CONSULTA)
+        placeholders_modulos = ",".join("?" for _ in MODULOS_CONSULTA)
+        condicoes.append(f"a.acao IN ({placeholders_acoes})")
+        condicoes.append(f"a.modulo IN ({placeholders_modulos})")
+        params.extend(ACOES_CONSULTA)
+        params.extend(MODULOS_CONSULTA)
 
     if ids_permitidos is not None:
         if not ids_permitidos:
@@ -167,29 +182,34 @@ def buscar_registros_auditoria_geral(
         condicoes.append(f"a.user_id IN ({placeholders})")
         params.extend(ids_permitidos)
 
-    if filtro_modulo and filtro_modulo.strip():
-        condicoes.append("a.modulo = ?")
-        params.append(filtro_modulo.strip())
+    modulos_filtro = resolver_modulos_filtro(filtro_modulo)
+    if modulos_filtro:
+        placeholders = ",".join("?" for _ in modulos_filtro)
+        condicoes.append(f"a.modulo IN ({placeholders})")
+        params.extend(modulos_filtro)
 
     if filtro_user_id is not None:
         condicoes.append("a.user_id = ?")
         params.append(int(filtro_user_id))
 
     if busca and busca.strip():
-        termo = f"%{busca.strip()}%"
-        condicoes.append(
-            """
-            (
-                COALESCE(u.login_id, '') LIKE ?
-                OR COALESCE(u.name, '') LIKE ?
-                OR COALESCE(a.modulo, '') LIKE ?
-                OR COALESCE(a.acao, '') LIKE ?
-                OR COALESCE(a.status_geral, '') LIKE ?
-                OR COALESCE(a.detalhes_json, '') LIKE ?
-            )
-            """
-        )
-        params.extend([termo] * 6)
+        termo_limpo = busca.strip()
+        termo = f"%{termo_limpo}%"
+        condicoes_busca = [
+            "COALESCE(u.login_id, '') LIKE ?",
+            "COALESCE(u.name, '') LIKE ?",
+            "COALESCE(a.modulo, '') LIKE ?",
+            "COALESCE(a.acao, '') LIKE ?",
+            "COALESCE(a.status_geral, '') LIKE ?",
+            "COALESCE(a.detalhes_json, '') LIKE ?",
+        ]
+        params_busca: list[Any] = [termo] * 6
+        digitos = re.sub(r"\D", "", termo_limpo)
+        if len(digitos) >= 11 and digitos != termo_limpo:
+            condicoes_busca.append("COALESCE(a.detalhes_json, '') LIKE ?")
+            params_busca.append(f"%{digitos}%")
+        condicoes.append(f"({' OR '.join(condicoes_busca)})")
+        params.extend(params_busca)
 
     where_sql = f"WHERE {' AND '.join(condicoes)}" if condicoes else ""
     params.append(limite)

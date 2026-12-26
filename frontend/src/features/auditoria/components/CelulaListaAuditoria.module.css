@@ -1,0 +1,19 @@
+.celula {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.textoTruncado {
+  composes: textoTruncado from "../../../styles/tabela-dados.module.css";
+  max-width: 100%;
+}
+
+.mais {
+  composes: badge tomNeutro from "../../../styles/badge.module.css";
+  flex-shrink: 0;
+  padding: 2px 7px;
+}

@@ -89,7 +89,8 @@ export function useAuditoria() {
       try {
         const dados = await buscarAuditoriaGeral(
           filtrosLimpos,
-          LIMITE_BUSCA_AUDITORIA
+          LIMITE_BUSCA_AUDITORIA,
+          true
         );
         if (seq !== requisicaoSeqRef.current) return;
 

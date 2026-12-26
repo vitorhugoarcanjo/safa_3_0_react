@@ -14,6 +14,8 @@
 .barraAcoesTela { composes: barraAcoesTela from "../../../styles/tela-consulta.module.css"; }
 .botoesAcao { composes: botoesAcao from "../../../styles/tela-consulta.module.css"; }
 .dicaBarraPilula { composes: dicaBarraPilula from "../../../styles/tela-consulta.module.css"; }
+.rotuloCompleto { composes: rotuloCompleto from "../../../styles/tela-consulta.module.css"; }
+.rotuloCurto { composes: rotuloCurto from "../../../styles/tela-consulta.module.css"; }
 
 /* ---------- Tabela ---------- */
 .tabelaWrap { composes: tabelaWrap from "../../../styles/tabela-dados.module.css"; }
@@ -52,45 +54,25 @@
   min-width: 240px;
 }
 
-/* ---------- Só desta tela: ações da linha ---------- */
-.rowActions {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-
-/* Gatilho bloqueado: continua clicável (mostra o aviso) sem usar disabled nativo */
-.btnBloqueado {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--raio-item);
-  color: var(--texto-secundario);
-  opacity: 0.6;
-  cursor: not-allowed;
-  user-select: none;
-}
-
-.btnBloqueado:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .filtersRow {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    gap: 8px;
   }
 
   .fieldGroup,
   .grow {
-    flex: 1 1 auto;
-    width: 100%;
+    flex: none;
+    width: auto;
     min-width: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .filtersRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 6px;
   }
 }

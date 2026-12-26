@@ -1,29 +1,33 @@
 /* frontend/src/features/auditoria/pages/AuditoriaPage.module.css
 
    Estrutura e barra: styles/tela-consulta.module.css
-   Tabela: styles/tabela-dados.module.css
-   Badge: styles/badge.module.css
-   Aqui ficam só colunas, paginação e o que é da Auditoria. */
+   Tabela/cartões:    styles/tabela-responsiva.module.css
+   Badge:             styles/badge.module.css */
 
 .telaShell { composes: telaShell from "../../../styles/tela-consulta.module.css"; }
 .conteudoPrincipal { composes: conteudoPrincipal from "../../../styles/tela-consulta.module.css"; }
 .blocoBase { composes: blocoBase from "../../../styles/tela-consulta.module.css"; }
-.blocoResultado { composes: blocoResultado from "../../../styles/tela-consulta.module.css"; }
-.resultadoTopo { composes: resultadoTopo from "../../../styles/tela-consulta.module.css"; }
+.blocoResultadoTabela { composes: blocoResultadoTabela from "../../../styles/tela-consulta.module.css"; }
+.topoTabela {
+  composes: resultadoTopo from "../../../styles/tela-consulta.module.css";
+  margin: 0;
+  padding: 12px 16px;
+}
 .estadoGuia { composes: estadoGuia from "../../../styles/tela-consulta.module.css"; }
 .barraAcoesTela { composes: barraAcoesTela from "../../../styles/tela-consulta.module.css"; }
 .botoesAcao { composes: botoesAcao from "../../../styles/tela-consulta.module.css"; }
-.dicaBarra { composes: dicaBarra from "../../../styles/tela-consulta.module.css"; }
+.dicaBarraPilula { composes: dicaBarraPilula from "../../../styles/tela-consulta.module.css"; }
+.rotuloCompleto { composes: rotuloCompleto from "../../../styles/tela-consulta.module.css"; }
+.rotuloCurto { composes: rotuloCurto from "../../../styles/tela-consulta.module.css"; }
 .gradeConsulta { composes: gradeConsulta from "../../../styles/tela-consulta.module.css"; }
 
-.tabelaWrap { composes: tabelaWrap from "../../../styles/tabela-dados.module.css"; }
-.tabela { composes: tabelaFixa from "../../../styles/tabela-dados.module.css"; }
+.tabelaWrap { composes: wrap from "../../../styles/tabela-responsiva.module.css"; }
+.tabela { composes: tabela from "../../../styles/tabela-responsiva.module.css"; }
+.tabelaAtualizando { composes: atualizando from "../../../styles/tabela-dados.module.css"; }
+.textoTruncado { composes: textoTruncado from "../../../styles/tabela-dados.module.css"; }
+.textoTruncadoLargo { composes: textoTruncadoLargo from "../../../styles/tabela-dados.module.css"; }
 
-.statusBadge {
-  composes: badge comPonto from "../../../styles/badge.module.css";
-  max-width: 100%;
-  overflow: hidden;
-}
+.statusBadge { composes: badge comPonto from "../../../styles/badge.module.css"; }
 .statusOk { composes: tomPrimario from "../../../styles/badge.module.css"; }
 .statusAlerta { composes: tomPerigo from "../../../styles/badge.module.css"; }
 
@@ -41,48 +45,145 @@
   color: var(--texto-principal);
 }
 
-.colData { width: 14%; }
-.colUsuario { width: 17%; }
-.colModulo { width: 14%; }
-.colAlvo { width: 16%; }
-.colDetalhes { width: 18%; }
-.colStatus { width: 14%; }
-.colAcao { width: 7%; }
-
-.tabela th.colAcao,
-.tabela td.colAcao {
-  text-align: center;
+.resumoCelula {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 100%;
 }
 
-.textoTruncado {
-  display: block;
+.chipResumo {
+  composes: badge tomNeutro from "../../../styles/badge.module.css";
+  box-sizing: border-box;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-@media (max-width: 900px) {
-  .colData { width: 19%; }
-  .colUsuario { width: 21%; }
-  .colModulo { width: 17%; }
-  .colAlvo { width: 18%; }
+/* Larguras somam 100%. No PC cada tipo do resumo fica em uma linha própria. */
+.colData { width: 15%; }
+.colUsuario { width: 13%; }
+.colModulo { width: 14%; }
+.colAlvo { width: 13%; }
+.colResumo { width: 19%; }
+.colStatus { width: 17%; }
+.colAcao { width: 9%; }
 
-  .colDetalhes,
-  .colStatus {
-    display: none;
+.tabela td .statusBadge {
+  max-width: 100%;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.tabela th.colAcao,
+.tabela td.colAcao {
+  padding-inline: 4px;
+  text-overflow: clip;
+}
+
+@media (max-width: 1024px) {
+  .topoTabela {
+    padding: 8px 12px;
+    font-size: 0.76rem;
   }
 
-  .colAcao { width: 25%; }
+  /* Tablet usa o mesmo cartão do mobile: a tabela apertada empilha o resumo. */
+  .tabelaWrap .tabela,
+  .tabela tbody {
+    display: block;
+    width: 100%;
+  }
 
-  .tabela th.colAcao,
-  .tabela td.colAcao {
-    text-align: right;
+  .tabela thead { display: none; }
+
+  .tabela tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 10px;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  .tabela tbody tr {
+    display: block;
+    min-width: 0;
+    padding: 6px 0;
+    border: 1px solid var(--borda-suave);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--linha-fundo);
+  }
+
+  .tabela tbody tr td {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 5px 12px;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .tabela tbody tr td::before {
+    content: attr(data-label);
+    color: var(--texto-secundario);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .tabela tbody tr td > * {
+    min-width: 0;
+    max-width: 100%;
+    margin-inline: 0;
+    justify-self: start;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .tabela td > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .tabela td .statusBadge {
+    white-space: nowrap;
+  }
+
+  .resumoCelula {
+    align-items: flex-start;
+    justify-content: flex-start;
+    width: auto;
+  }
+
+  .chipResumo {
+    width: auto;
+    justify-content: flex-start;
   }
 }
 
 @media (max-width: 768px) {
+  .topoTabela {
+    padding: 8px 10px;
+    font-size: 0.74rem;
+  }
+
   .paginacaoTopo {
     width: 100%;
     justify-content: space-between;
   }
+
+  .infoPagina { font-size: 0.76rem; }
 }

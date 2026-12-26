@@ -120,7 +120,6 @@
 .moduloCard:hover {
   transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--primary) 45%, var(--borda-suave));
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--floresta-900) 12%, transparent);
 }
 
 .moduloTopo {

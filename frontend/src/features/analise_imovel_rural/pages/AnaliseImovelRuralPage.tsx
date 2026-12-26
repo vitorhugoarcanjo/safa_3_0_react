@@ -7,6 +7,7 @@ import { LoadingModal } from "../../../components/ui/loading/LoadingModal";
 import { Modal } from "../../../components/ui/modal/Modal";
 import { useToastContext } from "../../../contexts/ToastContext";
 import { HistoricoConsultasModal } from "../components/HistoricoConsultasModal";
+import type { ConsultaPageReconsultaProps } from "../../auditoria/reconsulta";
 import {
   MAX_CAR_ESTADUAL,
   MAX_CAR_FEDERAL,
@@ -31,7 +32,10 @@ function textoIndicaProblemaCar(texto: string): boolean {
   );
 }
 
-export const AnaliseImovelRuralPage: React.FC = () => {
+export const AnaliseImovelRuralPage: React.FC<ConsultaPageReconsultaProps> = ({
+  reconsultaInicial = null,
+  onReconsultaConsumida,
+}) => {
   const { toastWarning } = useToastContext();
 
   const {
@@ -60,6 +64,9 @@ export const AnaliseImovelRuralPage: React.FC = () => {
   const [carEstadualTravado, setCarEstadualTravado] = useState(false);
   const [carFederalTravado, setCarFederalTravado] = useState(false);
   const reconsultandoRef = useRef(false);
+  const reconsultaAuditoriaRef = useRef<string | null>(null);
+  const consultarRef = useRef(consultar);
+  consultarRef.current = consultar;
 
   useEffect(() => {
     if (!resultado && !reconsultandoRef.current && !carregando) {
@@ -67,6 +74,38 @@ export const AnaliseImovelRuralPage: React.FC = () => {
       setCarFederalTravado(false);
     }
   }, [resultado, carregando]);
+
+  useEffect(() => {
+    if (!reconsultaInicial || reconsultaInicial.modulo !== "analise_imovel_rural") {
+      return;
+    }
+    const chave = `${reconsultaInicial.carEstadual}|${reconsultaInicial.carFederal}`;
+    if (reconsultaAuditoriaRef.current === chave) return;
+
+    const temEst = Boolean(reconsultaInicial.carEstadual.trim());
+    const temFed = Boolean(reconsultaInicial.carFederal.trim());
+    reconsultandoRef.current = true;
+    setCarEstadualTravado(temEst);
+    setCarFederalTravado(temFed);
+
+    const timer = window.setTimeout(() => {
+      if (reconsultaAuditoriaRef.current === chave) return;
+      reconsultaAuditoriaRef.current = chave;
+      void consultarRef.current({
+        carEstadual: reconsultaInicial.carEstadual,
+        carFederal: reconsultaInicial.carFederal,
+      }).finally(() => {
+        reconsultandoRef.current = false;
+        setCarEstadualTravado(temEst);
+        setCarFederalTravado(temFed);
+        onReconsultaConsumida?.();
+      });
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [reconsultaInicial, onReconsultaConsumida]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -307,9 +346,12 @@ export const AnaliseImovelRuralPage: React.FC = () => {
             variant="secondary"
             size="sm"
             onClick={abrirHistorico}
-            disabled={carregando || carregandoHistorico}
+            isLoading={carregandoHistorico}
+            loadingText="Abrindo..."
+            disabled={carregando}
           >
-            Últimas consultas
+            <span className={styles.rotuloCompleto}>Últimas consultas</span>
+            <span className={styles.rotuloCurto}>Últimas</span>
           </Button>
         </div>
         <span className={styles.dicaBarra}>
@@ -317,8 +359,8 @@ export const AnaliseImovelRuralPage: React.FC = () => {
             i
           </span>
           {algumCarTravado
-            ? "CAR consultado bloqueado • Clique no × do campo ou em Limpar para alterar"
-            : "Quando ambos os códigos forem informados, devem ser do mesmo imóvel • Após consultar, o CAR fica bloqueado até clicar em Limpar"}
+            ? "CAR bloqueado • Clique no × do campo ou em Limpar para alterar"
+            : "Ambos os CARs devem ser do mesmo imóvel • Após consultar, o CAR fica bloqueado até Limpar"}
         </span>
       </footer>
     </div>

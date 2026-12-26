@@ -3,7 +3,7 @@
   height: 100dvh;
   width: 100%;
   overflow: hidden;
-  background: var(--superficie-fundo);
+  background: var(--superficie-card);
 }
 
 .topbarMobile {
@@ -440,9 +440,9 @@
   min-height: 0;
   height: 100%;
   margin-left: 68px;
-  padding: 36px 28px 0;
+  padding: calc(var(--header-height) + var(--respiro-header)) 28px 0;
   overflow: hidden;
-  background: var(--superficie-fundo);
+  background: var(--superficie-card);
 }
 
 .menuBtnMobile svg {
@@ -571,7 +571,7 @@
     min-height: 0;
     height: auto;
     margin-left: 0;
-    padding: 18px 16px 0;
+    padding: calc(var(--header-height) + var(--respiro-header)) 16px 0;
     overflow: hidden;
   }
 }

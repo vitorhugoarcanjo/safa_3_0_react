@@ -9,10 +9,14 @@ interface EnvelopeRespostaAuditoria {
 
 export async function buscarAuditoriaGeral(
   filtros: FiltrosAuditoria,
-  limite = 200
+  limite = 200,
+  somenteConsultas = false
 ): Promise<RespostaAuditoriaGeral> {
   const params = new URLSearchParams();
   params.set("limite", String(limite));
+  if (somenteConsultas) {
+    params.set("somente_consultas", "1");
+  }
 
   if (filtros.modulo.trim()) {
     params.set("modulo", filtros.modulo.trim());

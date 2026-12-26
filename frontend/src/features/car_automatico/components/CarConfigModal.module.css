@@ -13,10 +13,12 @@
 }
 
 .modalCard {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 680px;
   max-height: 90vh;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--superficie-card);
   border-radius: var(--raio-card);
   border: 1px solid var(--borda-suave);
@@ -28,6 +30,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  flex-shrink: 0;
   gap: 12px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--borda-suave);
@@ -84,7 +87,19 @@
 .formBody {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.formCampos {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
   gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 20px;
 }
 
@@ -164,11 +179,13 @@
 }
 
 .checkboxRow label {
+  min-width: 0;
   cursor: pointer;
   user-select: none;
 }
 
 .estadoCarregando {
+  flex: 1 1 auto;
   padding: 28px 16px;
   text-align: center;
   font-size: 0.86rem;
@@ -177,9 +194,11 @@
 
 .modalFooter {
   display: flex;
+  flex-shrink: 0;
   justify-content: flex-start;
   gap: 10px;
-  padding-top: 12px;
+  padding: 12px 20px 20px;
+  background: var(--superficie-card);
   border-top: 1px solid var(--borda-suave);
 }
 
@@ -203,20 +222,74 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
+  .modalBackdrop {
+    align-items: stretch;
+    padding: 0;
+  }
+
+  .modalCard {
+    max-width: none;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .modalHeader {
+    padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+  }
+
+  .modalHeader h3 {
+    font-size: 1rem;
+  }
+
+  .formCampos {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .secaoBloco {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .secaoTopo {
+    align-items: flex-start;
+  }
+
   .gridCampos {
     grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .colSpan2 {
     grid-column: span 1;
   }
 
+  .checkboxRow {
+    align-items: flex-start;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+
   .modalFooter {
-    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 12px 12px max(12px, env(safe-area-inset-bottom));
   }
 
   .modalFooter > * {
-    width: 100%;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modalBackdrop,
+  .modalCard {
+    animation: none;
   }
 }

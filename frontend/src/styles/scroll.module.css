@@ -48,3 +48,68 @@
     scrollbar-color: var(--border-strong) transparent;
   }
 }
+
+/* Tabela de dados: mesma barra fina do PRIMI, sem sangria.
+   O card da tabela não tem padding, e a rolagem horizontal precisa existir. */
+.rolagemFinaTabela {
+  --scroll-largura: 6px;
+
+  overflow: auto;
+}
+
+.rolagemFinaTabela::-webkit-scrollbar {
+  width: var(--scroll-largura);
+  height: var(--scroll-largura);
+}
+
+.rolagemFinaTabela::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.rolagemFinaTabela::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+.rolagemFinaTabela::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .rolagemFinaTabela {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+/* Lista interna (modal, célula): mesma barra, só na vertical. */
+.rolagemFinaLista {
+  --scroll-largura: 6px;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.rolagemFinaLista::-webkit-scrollbar {
+  width: var(--scroll-largura);
+}
+
+.rolagemFinaLista::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.rolagemFinaLista::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+.rolagemFinaLista::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .rolagemFinaLista {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}

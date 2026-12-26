@@ -12,8 +12,28 @@ NOMES_MODULOS: dict[str, str] = {
     "boi_na_linha": "Programa Boi na Linha",
     "analise_imovel_rural": "Análise Ambiental de Imóvel Rural",
     "gestao_car_automatico": "Gestão CAR Automático",
+    "car_automatico": "Gestão CAR Automático",
     "config_usuarios": "Configurações · Usuários",
 }
+
+MODULOS_EQUIVALENTES: dict[str, tuple[str, ...]] = {
+    "car_automatico": ("car_automatico", "gestao_car_automatico"),
+    "gestao_car_automatico": ("car_automatico", "gestao_car_automatico"),
+}
+
+ACOES_CONSULTA: tuple[str, ...] = (
+    "CONSULTA_TRABALHO_ESCRAVO",
+    "CONSULTA_PROTOCOLO_PRIMI",
+    "CONSULTA_BOI_NA_LINHA",
+    "CONSULTA_ANALISE_IMOVEL_RURAL",
+)
+
+MODULOS_CONSULTA: tuple[str, ...] = (
+    "trabalho_escravo",
+    "protocolo_primi",
+    "boi_na_linha",
+    "analise_imovel_rural",
+)
 
 
 def formatar_data_hora_auditoria(valor: Any) -> str:
@@ -44,7 +64,19 @@ def _formatar_documento_item(item: str) -> str:
 
 
 def separar_itens_lista(valor: Any, *, formatar_doc: bool = False) -> list[str]:
-    """Separa valores múltiplos por vírgula ou ponto e vírgula preservando a ordem."""
+    """Separa valores múltiplos (lista, vírgula ou ponto e vírgula) preservando a ordem."""
+    if isinstance(valor, (list, tuple, set)):
+        itens: list[str] = []
+        vistos: set[str] = set()
+        for item in valor:
+            for parte in separar_itens_lista(item, formatar_doc=formatar_doc):
+                chave = parte.lower()
+                if chave in vistos:
+                    continue
+                vistos.add(chave)
+                itens.append(parte)
+        return itens
+
     texto = str(valor or "").strip()
     if not texto or texto == "-":
         return []
@@ -53,6 +85,41 @@ def separar_itens_lista(valor: Any, *, formatar_doc: bool = False) -> list[str]:
     if formatar_doc:
         return [_formatar_documento_item(p) for p in partes]
     return partes
+
+
+def resolver_modulos_filtro(filtro_modulo: str | None) -> tuple[str, ...]:
+    """Aceita o nome gravado pelo módulo e o alias usado na tela."""
+    chave = str(filtro_modulo or "").strip()
+    if not chave:
+        return ()
+    return MODULOS_EQUIVALENTES.get(chave, (chave,))
+
+
+def _primeiro_preenchido(*valores: Any) -> Any:
+    """Retorna o primeiro valor útil, aceitando texto ou lista."""
+    for valor in valores:
+        if valor is None:
+            continue
+        if isinstance(valor, (list, tuple, set)):
+            if any(str(item).strip() for item in valor if item is not None and str(item).strip() != "-"):
+                return valor
+            continue
+        texto = str(valor).strip()
+        if texto and texto != "-":
+            return valor
+    return ""
+
+
+def _primeiro_inteiro(*valores: Any) -> int:
+    """Converte o primeiro número válido; ausência vira 0."""
+    for valor in valores:
+        if valor is None or valor == "":
+            continue
+        try:
+            return int(valor)
+        except (TypeError, ValueError):
+            continue
+    return 0
 
 
 def formatar_modulo_auditoria(modulo: Any) -> str:
@@ -85,15 +152,46 @@ def formatar_registro_auditoria(linha: dict[str, Any]) -> dict[str, Any]:
     status_raw = str(linha.get("status_geral") or "").strip()
     detalhes = _parsear_detalhes(linha.get("detalhes_json"))
 
-    cnpjcpf_raw = str(detalhes.get("cnpjcpf") or linha.get("cnpjcpf") or "").strip()
-    car_estadual_raw = str(detalhes.get("car_estadual") or linha.get("car_estadual") or "").strip()
-    car_federal_raw = str(detalhes.get("car_federal") or linha.get("car_federal") or "").strip()
-    fazenda_destino_raw = str(detalhes.get("fazenda_destino") or linha.get("fazenda_destino") or "").strip()
+    cnpjcpf_origem = _primeiro_preenchido(
+        detalhes.get("cnpjcpf"),
+        detalhes.get("cnpjcpfs"),
+        linha.get("cnpjcpf"),
+    )
+    car_estadual_origem = _primeiro_preenchido(
+        detalhes.get("car_estadual"),
+        linha.get("car_estadual"),
+    )
+    car_federal_origem = _primeiro_preenchido(
+        detalhes.get("car_federal"),
+        linha.get("car_federal"),
+    )
+    fazenda_destino_origem = _primeiro_preenchido(
+        detalhes.get("fazenda_destino"),
+        detalhes.get("fazendas_destino"),
+        detalhes.get("destinos_calculados"),
+        linha.get("fazenda_destino"),
+    )
 
-    cnpjcpf_itens = separar_itens_lista(cnpjcpf_raw, formatar_doc=True)
-    car_estadual_itens = separar_itens_lista(car_estadual_raw)
-    car_federal_itens = separar_itens_lista(car_federal_raw)
-    fazenda_destino_itens = separar_itens_lista(fazenda_destino_raw)
+    cnpjcpf_itens = separar_itens_lista(cnpjcpf_origem, formatar_doc=True)
+    car_estadual_itens = separar_itens_lista(car_estadual_origem)
+    car_federal_itens = separar_itens_lista(car_federal_origem)
+    fazenda_destino_itens = separar_itens_lista(fazenda_destino_origem)
+
+    cnpjcpf_raw = ", ".join(cnpjcpf_itens)
+    car_estadual_raw = ", ".join(car_estadual_itens)
+    car_federal_raw = ", ".join(car_federal_itens)
+    fazenda_destino_raw = ", ".join(fazenda_destino_itens)
+
+    qtd_calculos = _primeiro_inteiro(
+        detalhes.get("qtd_calculos_distancia"),
+        detalhes.get("total_calculos_distancia"),
+        linha.get("qtd_calculos_distancia"),
+    )
+    qtd_trabalho_escravo = _primeiro_inteiro(
+        detalhes.get("qtd_trabalho_escravo"),
+        linha.get("qtd_trabalho_escravo"),
+        detalhes.get("total_registros") if modulo_raw == "trabalho_escravo" else None,
+    )
 
     return {
         "id": linha.get("id"),
@@ -114,8 +212,8 @@ def formatar_registro_auditoria(linha: dict[str, Any]) -> dict[str, Any]:
         "car_federal_itens": car_federal_itens,
         "fazenda_destino": ", ".join(fazenda_destino_itens) if fazenda_destino_itens else (fazenda_destino_raw or "-"),
         "fazenda_destino_itens": fazenda_destino_itens,
-        "qtd_calculos_distancia": int(detalhes.get("qtd_calculos_distancia") or linha.get("qtd_calculos_distancia") or 0),
-        "qtd_trabalho_escravo": int(detalhes.get("qtd_trabalho_escravo") or linha.get("qtd_trabalho_escravo") or 0),
+        "qtd_calculos_distancia": qtd_calculos,
+        "qtd_trabalho_escravo": qtd_trabalho_escravo,
         "status_geral": status_raw or "-",
         "timestamp": formatar_data_hora_auditoria(linha.get("timestamp")),
         "ip_address": str(linha.get("ip_address") or "").strip(),

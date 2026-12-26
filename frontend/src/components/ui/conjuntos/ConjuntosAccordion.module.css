@@ -65,7 +65,7 @@
   background: var(--bg-surface-elevated);
   overflow: hidden;
   width: 100%;
-  transition: border-color 0.16s ease, box-shadow 0.2s ease;
+  transition: border-color 0.16s ease;
 }
 
 .itemConjuntoComDados {
@@ -76,12 +76,10 @@
 .itemConjuntoVazio {
   background: var(--acc-vazio-fundo);
   border-color: var(--acc-vazio-borda);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .itemConjuntoAberto {
   border-color: var(--primary);
-  box-shadow: 0 4px 14px rgba(15, 36, 25, 0.1);
 }
 
 .linhaConjunto {
@@ -286,7 +284,7 @@
   border-radius: var(--radius-sm);
   background: var(--bg-surface-elevated);
   overflow: hidden;
-  transition: border-color 0.16s ease, box-shadow 0.2s ease;
+  transition: border-color 0.16s ease;
 }
 
 .itemTabelaComDados {
@@ -305,7 +303,6 @@
 .itemTabelaAberta,
 .itemTabelaAberta:hover {
   border-color: var(--primary);
-  box-shadow: 0 3px 12px rgba(15, 36, 25, 0.09);
 }
 
 .gatilhoTabela {
@@ -465,7 +462,7 @@
 }
 
 .tabelaPrevia tbody tr:nth-child(even) {
-  background: rgba(248, 251, 249, 0.7);
+  background: color-mix(in srgb, var(--bg-surface) 70%, var(--bg-surface-elevated));
 }
 
 .tabelaPrevia tbody tr:last-child td {
@@ -489,12 +486,45 @@
   color: var(--text-secondary);
 }
 
+@media (max-width: 1024px) {
+  .listaConjuntos {
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+
+  .linhaConjunto {
+    min-height: 40px;
+  }
+}
+
 @media (max-width: 768px) {
   .linhaConjunto {
-    padding: 0 10px 0 8px;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    min-height: 38px;
+    padding: 0 8px 0 6px;
+  }
+
+  .gatilhoLinhaInteira {
+    min-height: 38px;
+    padding: 6px 4px;
+  }
+
+  .centroTitulo {
+    gap: 6px;
   }
 
   .tituloConjunto {
-    font-size: 0.78rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.02em;
+  }
+
+  .badgeContagem {
+    font-size: 0.66rem;
+    padding: 1px 6px;
+  }
+
+  .conteudoConjunto,
+  .conteudoTabela {
+    padding: 8px 10px;
   }
 }

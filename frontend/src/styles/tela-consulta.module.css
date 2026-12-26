@@ -1,24 +1,18 @@
 /* frontend/src/styles/tela-consulta.module.css
 
-   Base das telas de CONSULTA: formulário no topo + resultado (accordion) + barra de ações.
+   Base das telas de CONSULTA: formulário no topo + resultado + barra de ações.
    Telas: Protocolo PRIMI, Análise de Imóvel Rural, Boi na Linha, Trabalho Escravo.
-   A referência de estrutura é a tela do Protocolo PRIMI.
 
-   Como usar (no .module.css da tela; o .tsx continua usando styles.nomeDaClasse):
+   Como usar (no .module.css da tela):
+     .blocoBase { composes: blocoBase from "../../../styles/tela-consulta.module.css"; }
 
-     .telaShell      { composes: telaShell from "../../../styles/tela-consulta.module.css"; }
-     .blocoBase      { composes: blocoBase from "../../../styles/tela-consulta.module.css"; }
-     ...
-
-   Na tela ficam só as coisas específicas dela (ex.: campo travado).
-   REGRA: a página compõe as classes da base, mas nunca redeclara propriedades delas
-   (composes entre arquivos não garante a ordem). Precisa de variação? Crie a variante aqui.
-   Regras do projeto: só tokens do theme.css, sem :global, sem cor solta (docs/PADRAO-UI-SAFA.md).
+   REGRA: a página compõe as classes da base, mas nunca redeclara propriedades delas.
+   Só tokens do theme.css, sem :global, sem cor solta (docs/PADRAO-UI-SAFA.md).
    ========================================================================== */
 
-/* ---------- Estrutura da tela ---------- */
+/* ---------- Estrutura ---------- */
 .telaShell {
-  --sombra-barra: 0 -8px 24px color-mix(in srgb, var(--floresta-900) 7%, transparent);
+  --sombra-barra: none;
 
   display: flex;
   flex-direction: column;
@@ -41,7 +35,7 @@
 }
 
 .blocoBase {
-  /* Lido também pelo ConjuntosAccordion (via --folga-rolagem, no blocoResultado) */
+  /* Lido também pelo ConjuntosAccordion (via --folga-rolagem) */
   --respiro-lateral: 20px;
 
   min-width: 0;
@@ -53,10 +47,6 @@
 }
 
 /* ---------- Formulário ---------- */
-/* Padrão: 3 colunas. Para menos campos, componha também a variante (abaixo).
-   Variantes ficam AQUI, no mesmo arquivo da classe base, de propósito: com `composes`
-   entre arquivos diferentes a ordem do CSS não é garantida, então a página nunca deve
-   redeclarar propriedades de uma classe composta. */
 .gradeConsulta {
   --colunas: 3;
 
@@ -70,10 +60,8 @@
 }
 
 /* ---------- Resultado ---------- */
-/* Quem rola a lista de conjuntos é o próprio ConjuntosAccordion.
-   Não colocar outro wrapper rolável aqui. */
+/* Quem rola a lista é o ConjuntosAccordion. Sem outro wrapper rolável aqui. */
 .blocoResultado {
-  /* Lido pelo ConjuntosAccordion: a barra de rolagem ocupa este respiro */
   --folga-rolagem: var(--respiro-lateral);
 
   display: flex;
@@ -82,6 +70,12 @@
   min-height: 0;
   padding-bottom: 10px;
   overflow: hidden;
+}
+
+/* Resultado em tabela: a tabela encosta nas bordas do card */
+.blocoResultadoTabela {
+  composes: blocoResultado;
+  padding: 0;
 }
 
 .resultadoTopo {
@@ -96,6 +90,7 @@
   border-bottom: 1px solid var(--borda-suave);
   font-size: 0.84rem;
   color: var(--texto-secundario);
+  overflow-wrap: anywhere; /* CAR longo não estoura no celular */
 }
 
 .estadoGuia {
@@ -112,7 +107,6 @@
   color: var(--texto-secundario);
 }
 
-/* Só o título do estado vazio (o <strong> de dentro do texto segue o tamanho normal) */
 .estadoGuia > strong {
   font-size: 1rem;
   font-weight: 700;
@@ -134,6 +128,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  min-width: 0;
   min-height: 58px;
   padding: 11px 20px;
   background: var(--superficie-card);
@@ -145,20 +140,35 @@
 
 .botoesAcao {
   display: flex;
-  flex-wrap: wrap;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 10px;
 }
 
 .dicaBarra {
   display: inline-flex;
+  flex: 1 1 auto;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
   min-width: 0;
   font-size: 0.78rem;
-  line-height: 1.4;
+  line-height: 1.35;
   text-align: right;
+  white-space: nowrap;
   color: var(--texto-secundario);
+}
+
+.dicaBarraPilula {
+  composes: dicaBarra;
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--superficie-sutil);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .iconeInfo {
@@ -175,84 +185,146 @@
   line-height: 1;
 }
 
-/* logo depois de .blocoResultado */
-/* Resultado em tabela: a tabela encosta nas bordas do card */
-.blocoResultadoTabela {
-  composes: blocoResultado;
-  padding: 0;
+.rotuloCompleto {
+  display: inline;
 }
 
-/* logo depois de .dicaBarra */
-.dicaBarraPilula {
-  composes: dicaBarra;
-  flex-shrink: 0;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--superficie-sutil);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* dentro do @media (max-width: 768px), depois das regras existentes */
-.blocoResultadoTabela {
-  min-height: 260px;
-}
-
-.dicaBarraPilula {
-  align-self: center;
-  justify-content: center;
-  white-space: normal;
+.rotuloCurto {
+  display: none;
 }
 
 /* ---------- Responsivo ---------- */
+/* Tablet e celular: o formulário e a barra ficam fixos; só o resultado rola. */
 @media (max-width: 1024px) {
-  .gradeConsulta {
-    --colunas: 2;
-  }
-}
-
-@media (max-width: 768px) {
-  /* No celular o formulário é alto: a tela inteira rola, em vez de espremer o
-     resultado até sumir. O gutter fixo evita a tela "pular" quando a barra aparece. */
+  .telaShell,
   .conteudoPrincipal {
-    overflow-y: auto;
-    scrollbar-gutter: stable;
+    gap: 8px;
   }
 
   .blocoBase {
     --respiro-lateral: 14px;
 
     flex-shrink: 0;
+    padding: 10px var(--respiro-lateral);
   }
 
   .blocoResultado {
-    flex: 1 0 auto;
+    flex: 1;
+    min-height: 0;
+    padding-bottom: 8px;
+  }
+
+  /* A media de .blocoBase reaplica padding; a tabela precisa continuar colada nas bordas */
+  .blocoResultadoTabela {
+    padding: 0;
+  }
+
+  .resultadoTopo {
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    font-size: 0.78rem;
   }
 
   .gradeConsulta {
-    grid-template-columns: minmax(0, 1fr);
+    --colunas: 3;
+    gap: 8px 8px;
+  }
+
+  .gradeDuasColunas {
+    --colunas: 2;
   }
 
   .barraAcoesTela {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding: 12px 14px max(12px, env(safe-area-inset-bottom));
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-height: 0;
+    padding: 8px 12px;
   }
 
   .botoesAcao {
-    justify-content: flex-start;
-  }
-
-  /* Altura boa para o toque */
-  .botoesAcao > * {
-    flex: 1 1 auto;
-    min-height: 40px;
+    flex-wrap: nowrap;
+    gap: 6px;
   }
 
   .dicaBarra {
-    justify-content: flex-start;
-    text-align: left;
+    font-size: 0.72rem;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 768px) {
+  .blocoBase {
+    --respiro-lateral: 12px;
+  }
+
+  .gradeConsulta {
+    --colunas: 3;
+    gap: 8px 6px;
+  }
+
+  .gradeDuasColunas {
+    --colunas: 2;
+  }
+
+  /* A dica longa não cabe ao lado dos botões; a pílula de contagem continua visível */
+  .dicaBarra {
+    display: none;
+  }
+
+  .dicaBarraPilula {
+    display: inline-flex;
+  }
+}
+
+/* Celular: bloco 3 numa linha só; a dica/contagem some para não ocupar altura */
+@media (max-width: 640px) {
+  .barraAcoesTela {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    min-height: 0;
+    padding: 8px 6px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .botoesAcao {
+    display: flex;
+    flex: 1;
+    flex-wrap: nowrap;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .botoesAcao > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .dicaBarra,
+  .dicaBarraPilula {
+    display: none;
+  }
+
+  .rotuloCompleto {
+    display: none;
+  }
+
+  .rotuloCurto {
+    display: inline;
+  }
+}
+
+/* Celular deitado: mantém a rolagem só no resultado, com o formulário compacto */
+@media (max-height: 600px) {
+  .telaShell,
+  .conteudoPrincipal {
+    gap: 6px;
+  }
+
+  .blocoBase {
+    flex-shrink: 0;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
 }

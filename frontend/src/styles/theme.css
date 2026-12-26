@@ -53,10 +53,12 @@
   --borda-escura: rgba(255, 255, 255, 0.08);
   --sidebar-largura: 260px;
   --sidebar-recolhida: 76px;
+  --header-height: 30px;
   --topbar-mobile-altura: 58px;
+  --respiro-header: 6px;
   --raio-card: var(--radius-md);
   --raio-item: var(--radius-sm);
-  --sombra-card: 0 6px 24px rgba(15, 36, 27, 0.06);
+  --sombra-card: none;
   --transicao-padrao: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 

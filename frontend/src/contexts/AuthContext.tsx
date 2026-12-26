@@ -42,6 +42,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [user, setUser] = useState<UsuarioSessao | null>(null);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [bootstrapped, setBootstrapped] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isPreloading, setIsPreloading] = useState(false);
   const [loadingText, setLoadingText] = useState({
     title: "Carregando SAFA...",
@@ -62,7 +63,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const refreshSession = useCallback(async () => {
-    setIsCheckingSession(true);
+    // Só bloqueia a tela na primeira verificação. Depois disso, uma nova
+    // checagem de sessão não pode desmontar a página atual.
+    if (!bootstrapped) {
+      setIsCheckingSession(true);
+    }
     try {
       const data = await consultarSessao();
       const usuarioSessao =
@@ -93,6 +98,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const login = useCallback(
     async (payload: LoginPayload): Promise<ResultadoLogin> => {
+      setLoadingText({
+        title: "Entrando...",
+        subtitle: "Validando Login ID e senha no servidor.",
+      });
+      setIsLoggingIn(true);
+
       try {
         const data = await solicitarLogin(payload);
 
@@ -119,6 +130,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
             axiosErr.response?.data?.error ||
             "Falha ao conectar com o servidor.",
         };
+      } finally {
+        setIsLoggingIn(false);
       }
     },
     [runPostLoginPreload]
@@ -146,9 +159,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     >
       {children}
       <LoadingModal
-        isOpen={isPreloading}
+        isOpen={isLoggingIn || isPreloading}
         title={loadingText.title}
         subtitle={loadingText.subtitle}
+        chave={isPreloading ? "auth:preload" : "auth:login"}
       />
     </AuthContext.Provider>
   );

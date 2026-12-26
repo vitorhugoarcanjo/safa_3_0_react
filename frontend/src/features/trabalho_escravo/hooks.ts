@@ -165,6 +165,7 @@ export function useTrabalhoEscravo() {
   const fecharHistorico = () => {
     historicoSeqRef.current += 1;
     setHistoricoAberto(false);
+    setCarregandoHistorico(false);
   };
 
   const consultar = async (valorEntrada?: string) => {
@@ -216,6 +217,7 @@ export function useTrabalhoEscravo() {
     if (!item.cnpjcpf || carregando) return;
     const formatado = formatarCpfCnpj(item.cnpjcpf);
     setHistoricoAberto(false);
+    setCarregandoHistorico(false);
     setTermo(formatado);
     await consultar(formatado);
   };
@@ -228,6 +230,7 @@ export function useTrabalhoEscravo() {
     setResultados([]);
     setErro("");
     setBuscou(false);
+    toastSuccess("Consulta de Trabalho Escravo limpa com sucesso.");
   };
 
   return {

@@ -8,6 +8,7 @@ import {
   Settings,
   Trash2,
 } from "lucide-react";
+import { AcoesLinha } from "../../../components/ui/acoes-linha/AcoesLinha";
 import { Button } from "../../../components/ui/button/Button";
 import { Input } from "../../../components/ui/input/Input";
 import { LoadingModal } from "../../../components/ui/loading/LoadingModal";
@@ -208,25 +209,27 @@ export const CarAutomaticoPage: React.FC<CarAutomaticoPageProps> = ({
               clearLabel="Limpar busca"
             />
 
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              disabled={ocupado}
-              onClick={() => {
-                limparMensagens();
-                setModalConfigAberta(true);
-              }}
-              title="Configurações gerais"
-              aria-label="Configurações gerais"
-            >
-              <Settings size={14} strokeWidth={1.75} />
-              <span>Configurações</span>
-            </Button>
+            <div className={styles.acaoFiltro}>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={ocupado}
+                onClick={() => {
+                  limparMensagens();
+                  setModalConfigAberta(true);
+                }}
+                title="Configurações gerais"
+                aria-label="Configurações gerais"
+              >
+                <Settings size={14} strokeWidth={1.75} />
+                <span>Configurações</span>
+              </Button>
+            </div>
           </div>
         </section>
 
-        <section className={`${styles.blocoBase} ${styles.blocoResultado}`}>
+        <section className={`${styles.blocoBase} ${styles.blocoResultadoTabela}`}>
           {!carregandoInicial && cars.length === 0 ? (
             <div className={styles.estadoGuia}>
               <strong>Nenhum CAR encontrado</strong>
@@ -334,93 +337,80 @@ export const CarAutomaticoPage: React.FC<CarAutomaticoPageProps> = ({
                         </td>
                         <td>{renderStatusEnvioBadge(car.status_envio)}</td>
                         <td className={styles.colActions}>
-                          <div className={styles.rowActions}>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              iconOnly
-                              disabled={ocupado}
-                              onClick={() => {
-                                limparMensagens();
-                                setEditandoCar(car);
-                                setModalFormAberto(true);
-                              }}
-                              title="Editar CAR"
-                              aria-label={`Editar ${car.car_estadual}`}
-                            >
-                              <Pencil size={14} strokeWidth={1.75} />
-                            </Button>
-
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              iconOnly
-                              disabled={ocupado}
-                              onClick={() => {
-                                limparMensagens();
-                                setCarAuditoriaAlvo(car);
-                                setAuditoriaAberta(true);
-                              }}
-                              title="Ver auditoria deste CAR"
-                              aria-label={`Ver auditoria de ${car.car_estadual}`}
-                            >
-                              <History size={14} strokeWidth={1.75} />
-                            </Button>
-
-                            {podeGestao && (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                              iconOnly
-                                disabled={ocupado || !isAtivo}
-                                onClick={() => void enviarManual(car.id)}
-                                title={
-                                  isAtivo
-                                    ? "Enviar relatório agora"
-                                    : "Reative o CAR para enviar"
-                                }
-                                aria-label={`Enviar relatório de ${car.car_estadual}`}
-                              >
-                                <Send size={14} strokeWidth={1.75} />
-                              </Button>
-                            )}
-
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              iconOnly
-                              disabled={ocupado}
-                              onClick={() => void alternarAtivo(car.id)}
-                              title={isAtivo ? "Inativar CAR" : "Reativar CAR"}
-                              aria-label={
-                                isAtivo
+                          <AcoesLinha
+                            rotulo={`Ações de ${car.car_estadual}`}
+                            acoes={[
+                              {
+                                chave: "editar",
+                                rotulo: "Editar CAR",
+                                icone: <Pencil size={14} strokeWidth={1.75} />,
+                                disabled: ocupado,
+                                title: "Editar CAR",
+                                ariaLabel: `Editar ${car.car_estadual}`,
+                                onClick: () => {
+                                  limparMensagens();
+                                  setEditandoCar(car);
+                                  setModalFormAberto(true);
+                                },
+                              },
+                              {
+                                chave: "auditoria",
+                                rotulo: "Ver auditoria",
+                                icone: <History size={14} strokeWidth={1.75} />,
+                                disabled: ocupado,
+                                title: "Ver auditoria deste CAR",
+                                ariaLabel: `Ver auditoria de ${car.car_estadual}`,
+                                onClick: () => {
+                                  limparMensagens();
+                                  setCarAuditoriaAlvo(car);
+                                  setAuditoriaAberta(true);
+                                },
+                              },
+                              ...(podeGestao
+                                ? [
+                                    {
+                                      chave: "enviar",
+                                      rotulo: "Enviar relatório agora",
+                                      icone: (
+                                        <Send size={14} strokeWidth={1.75} />
+                                      ),
+                                      disabled: ocupado || !isAtivo,
+                                      title: isAtivo
+                                        ? "Enviar relatório agora"
+                                        : "Reative o CAR para enviar",
+                                      ariaLabel: `Enviar relatório de ${car.car_estadual}`,
+                                      onClick: () => void enviarManual(car.id),
+                                    },
+                                  ]
+                                : []),
+                              {
+                                chave: "alternar",
+                                rotulo: isAtivo ? "Inativar CAR" : "Reativar CAR",
+                                icone: (
+                                  <RotateCcw size={14} strokeWidth={1.75} />
+                                ),
+                                disabled: ocupado,
+                                title: isAtivo ? "Inativar CAR" : "Reativar CAR",
+                                ariaLabel: isAtivo
                                   ? `Inativar ${car.car_estadual}`
-                                  : `Reativar ${car.car_estadual}`
-                              }
-                            >
-                              <RotateCcw size={14} strokeWidth={1.75} />
-                            </Button>
-
-                            <Button
-                              type="button"
-                              variant="ghostDanger"
-                              size="sm"
-                              iconOnly
-                              disabled={ocupado}
-                              onClick={() => {
-                                limparMensagens();
-                                setCarParaExcluir(car);
-                              }}
-                              title="Excluir CAR"
-                              aria-label={`Excluir ${car.car_estadual}`}
-                            >
-                              <Trash2 size={14} strokeWidth={1.75} />
-                            </Button>
-                          </div>
+                                  : `Reativar ${car.car_estadual}`,
+                                onClick: () => void alternarAtivo(car.id),
+                              },
+                              {
+                                chave: "excluir",
+                                rotulo: "Excluir CAR",
+                                icone: <Trash2 size={14} strokeWidth={1.75} />,
+                                perigo: true,
+                                disabled: ocupado,
+                                title: "Excluir CAR",
+                                ariaLabel: `Excluir ${car.car_estadual}`,
+                                onClick: () => {
+                                  limparMensagens();
+                                  setCarParaExcluir(car);
+                                },
+                              },
+                            ]}
+                          />
                         </td>
                       </tr>
                     );
@@ -515,7 +505,8 @@ export const CarAutomaticoPage: React.FC<CarAutomaticoPageProps> = ({
                   setModalFormAberto(true);
                 }}
               >
-                Novo CAR
+                <span className={styles.rotuloCompleto}>Novo CAR</span>
+                <span className={styles.rotuloCurto}>Novo</span>
               </Button>
 
               <Button
@@ -528,7 +519,8 @@ export const CarAutomaticoPage: React.FC<CarAutomaticoPageProps> = ({
                   setModalLoteAberta(true);
                 }}
               >
-                Importar Excel
+                <span className={styles.rotuloCompleto}>Importar Excel</span>
+                <span className={styles.rotuloCurto}>Importar</span>
               </Button>
 
               <Button
@@ -542,7 +534,8 @@ export const CarAutomaticoPage: React.FC<CarAutomaticoPageProps> = ({
                   setAuditoriaAberta(true);
                 }}
               >
-                Últimas auditorias
+                <span className={styles.rotuloCompleto}>Últimas auditorias</span>
+                <span className={styles.rotuloCurto}>Últimas</span>
               </Button>
 
               <Button
@@ -555,11 +548,30 @@ export const CarAutomaticoPage: React.FC<CarAutomaticoPageProps> = ({
                   limparSelecao();
                 }}
               >
-                Limpar filtros
+                <span className={styles.rotuloCompleto}>Limpar filtros</span>
+                <span className={styles.rotuloCurto}>Limpar</span>
               </Button>
+
+              <div className={styles.acaoBarra}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  iconOnly
+                  disabled={ocupado}
+                  onClick={() => {
+                    limparMensagens();
+                    setModalConfigAberta(true);
+                  }}
+                  title="Configurações gerais"
+                  aria-label="Configurações gerais"
+                >
+                  <Settings size={14} strokeWidth={1.75} />
+                </Button>
+              </div>
             </div>
 
-            <span className={styles.dicaBarra}>
+            <span className={styles.dicaBarraPilula}>
               {cars.length}{" "}
               {cars.length === 1 ? "registro exibido" : "registros exibidos"}
             </span>

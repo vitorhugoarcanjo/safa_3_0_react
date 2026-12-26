@@ -188,7 +188,9 @@ export const Input: React.FC<InputProps> = ({
             type="button"
             className={styles.toggleBtn}
             onClick={() => setShowPassword((prev) => !prev)}
+            onMouseDown={(e) => e.preventDefault()}
             disabled={isDisabled}
+            tabIndex={-1}
             aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
             title={showPassword ? "Ocultar senha" : "Mostrar senha"}
           >
@@ -200,6 +202,8 @@ export const Input: React.FC<InputProps> = ({
             type="button"
             className={styles.clearBtn}
             onClick={onClear}
+            onMouseDown={(e) => e.preventDefault()}
+            tabIndex={-1}
             aria-label={clearLabel}
             title={clearLabel}
           >

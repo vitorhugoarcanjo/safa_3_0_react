@@ -1,5 +1,5 @@
 // frontend/src/features/protocolo_primi/pages/ProtocoloPrimiPage.tsx
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button } from "../../../components/ui/button/Button";
 import { ConjuntosAccordion } from "../../../components/ui/conjuntos/ConjuntosAccordion";
 import { Input } from "../../../components/ui/input/Input";
@@ -7,6 +7,7 @@ import { LoadingModal } from "../../../components/ui/loading/LoadingModal";
 import { Modal } from "../../../components/ui/modal/Modal";
 import { PendenciasConsultaModal } from "../../../components/ui/pendencias/PendenciasConsultaModal";
 import { useToastContext } from "../../../contexts/ToastContext";
+import type { ConsultaPageReconsultaProps } from "../../auditoria/reconsulta";
 import { temContextoPendenteProtocoloPrimi } from "../api";
 import { HistoricoConsultasModal } from "../components/HistoricoConsultasModal";
 import {
@@ -36,7 +37,10 @@ function textoIndicaProblemaCar(texto: string): boolean {
   );
 }
 
-export const ProtocoloPrimiPage: React.FC = () => {
+export const ProtocoloPrimiPage: React.FC<ConsultaPageReconsultaProps> = ({
+  reconsultaInicial = null,
+  onReconsultaConsumida,
+}) => {
   const { toastWarning } = useToastContext();
 
   const {
@@ -79,6 +83,10 @@ export const ProtocoloPrimiPage: React.FC = () => {
 
   const [carEstadualTravado, setCarEstadualTravado] = useState(false);
   const [carFederalTravado, setCarFederalTravado] = useState(false);
+  const [ocultarPendencias, setOcultarPendencias] = useState(false);
+  const reconsultaAuditoriaRef = useRef<string | null>(null);
+  const consultarRef = useRef(consultar);
+  consultarRef.current = consultar;
 
   useEffect(() => {
     const avisos = resultado?.avisos_toast;
@@ -96,6 +104,44 @@ export const ProtocoloPrimiPage: React.FC = () => {
       setCarFederalTravado(false);
     }
   }, [resultado]);
+
+  useEffect(() => {
+    if (!reconsultaInicial || reconsultaInicial.modulo !== "protocolo_primi") {
+      return;
+    }
+    const chave = [
+      reconsultaInicial.carEstadual,
+      reconsultaInicial.carFederal,
+      reconsultaInicial.cnpjcpf,
+      reconsultaInicial.fazendasDestino.join(","),
+    ].join("|");
+    if (reconsultaAuditoriaRef.current === chave) return;
+
+    setOcultarPendencias(true);
+    const temEst = Boolean(reconsultaInicial.carEstadual.trim());
+    const temFed = Boolean(reconsultaInicial.carFederal.trim());
+    setCarEstadualTravado(temEst);
+    setCarFederalTravado(temFed);
+
+    const timer = window.setTimeout(() => {
+      if (reconsultaAuditoriaRef.current === chave) return;
+      reconsultaAuditoriaRef.current = chave;
+      void consultarRef.current({
+        carEstadual: reconsultaInicial.carEstadual,
+        carFederal: reconsultaInicial.carFederal,
+        cnpjcpf: reconsultaInicial.cnpjcpf,
+        fazendasDestino: reconsultaInicial.fazendasDestino,
+      }).finally(() => {
+        setCarEstadualTravado(temEst);
+        setCarFederalTravado(temFed);
+        onReconsultaConsumida?.();
+      });
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [reconsultaInicial, onReconsultaConsumida]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -232,6 +278,7 @@ export const ProtocoloPrimiPage: React.FC = () => {
 
       <PendenciasConsultaModal
         isOpen={
+          !ocultarPendencias &&
           pendenciasModalAberto &&
           temContextoPendenteProtocoloPrimi(pendenciasSalvas)
         }
@@ -466,9 +513,12 @@ export const ProtocoloPrimiPage: React.FC = () => {
             variant="secondary"
             size="sm"
             onClick={abrirHistorico}
-            disabled={ocupado || carregandoHistorico}
+            isLoading={carregandoHistorico}
+            loadingText="Abrindo..."
+            disabled={ocupado}
           >
-            Últimas consultas
+            <span className={styles.rotuloCompleto}>Últimas consultas</span>
+            <span className={styles.rotuloCurto}>Últimas</span>
           </Button>
           {Boolean(resultado) && (
             <Button
@@ -480,7 +530,8 @@ export const ProtocoloPrimiPage: React.FC = () => {
               loadingText="Gerando PDF..."
               disabled={ocupado}
             >
-              Gerar relatório
+              <span className={styles.rotuloCompleto}>Gerar relatório</span>
+              <span className={styles.rotuloCurto}>Relatório</span>
             </Button>
           )}
         </div>

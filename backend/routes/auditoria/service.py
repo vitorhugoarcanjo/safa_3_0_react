@@ -144,6 +144,7 @@ def listar_auditoria_geral(
     filtro_user_id: int | None = None,
     busca: str | None = None,
     limite: int = 200,
+    somente_consultas: bool = False,
 ) -> dict[str, Any]:
     """Aplica regras de acesso de master e gerente e retorna registros formatados + usuários."""
     tipo = (user_tipo or "").strip().lower()
@@ -167,6 +168,7 @@ def listar_auditoria_geral(
         filtro_user_id=filtro_user_id,
         busca=busca,
         limite=limite_seguro,
+        somente_consultas=somente_consultas,
     )
     registros = [formatar_registro_auditoria(r) for r in registros_brutos]
 

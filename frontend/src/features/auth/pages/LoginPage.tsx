@@ -29,6 +29,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
 
+    if (submitting) return;
+
     setSubmitting(true);
     try {
       const resultado = await login({

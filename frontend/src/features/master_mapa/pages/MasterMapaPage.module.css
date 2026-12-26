@@ -1,36 +1,15 @@
-/* frontend/src/features/master_mapa/pages/MasterMapaPage.module.css */
+/* frontend/src/features/master_mapa/pages/MasterMapaPage.module.css
 
-.telaShell {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 12px;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
+   Estrutura e barra: styles/tela-consulta.module.css
+   Aqui ficam só o mestre-detalhe, métricas e o painel do módulo. */
 
-.conteudoPrincipal {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 12px;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.blocoBase {
-  --respiro-lateral: 20px;
-
-  min-width: 0;
-  padding: 14px var(--respiro-lateral);
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  box-shadow: var(--sombra-card);
-}
+.telaShell { composes: telaShell from "../../../styles/tela-consulta.module.css"; }
+.conteudoPrincipal { composes: conteudoPrincipal from "../../../styles/tela-consulta.module.css"; }
+.blocoBase { composes: blocoBase from "../../../styles/tela-consulta.module.css"; }
+.barraAcoesTela { composes: barraAcoesTela from "../../../styles/tela-consulta.module.css"; }
+.botoesAcao { composes: botoesAcao from "../../../styles/tela-consulta.module.css"; }
+.dicaBarra { composes: dicaBarra from "../../../styles/tela-consulta.module.css"; }
+.iconeInfo { composes: iconeInfo from "../../../styles/tela-consulta.module.css"; }
 
 /* ---------- Barra superior de métricas e busca ---------- */
 .cabecalhoMapa {
@@ -567,52 +546,6 @@
   background: var(--status-danger-bg, rgba(220, 38, 38, 0.06));
 }
 
-/* ---------- Barra inferior de ações ---------- */
-.barraAcoesTela {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 58px;
-  padding: 11px 20px;
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-color);
-  border-bottom: none;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  box-shadow: var(--sombra-card);
-}
-
-.botoesAcao {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.dicaBarra {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  text-align: right;
-}
-
-.iconeInfo {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 15px;
-  height: 15px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
 /* ---------- Responsivo ---------- */
 @media (max-width: 1080px) {
   .gradeSecoes {
@@ -642,23 +575,10 @@
 }
 
 @media (max-width: 768px) {
-  .blocoBase,
   .detalheHeader,
   .corpoDetalhes {
-    --respiro-lateral: 14px;
+    --respiro-lateral: 12px;
     padding-left: var(--respiro-lateral);
     padding-right: var(--respiro-lateral);
-  }
-
-  .barraAcoesTela {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding: 12px 14px;
-  }
-
-  .dicaBarra {
-    justify-content: flex-start;
-    text-align: left;
   }
 }

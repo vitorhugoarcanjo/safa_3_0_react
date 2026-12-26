@@ -1,6 +1,7 @@
 // frontend/src/features/usuarios/pages/UsuariosPage.tsx
 import React, { useEffect, useState } from "react";
 import { History, Lock, Pencil, RotateCcw, UserX } from "lucide-react";
+import { AcoesLinha } from "../../../components/ui/acoes-linha/AcoesLinha";
 import { Button } from "../../../components/ui/button/Button";
 import { Input } from "../../../components/ui/input/Input";
 import { LoadingModal } from "../../../components/ui/loading/LoadingModal";
@@ -313,87 +314,79 @@ export const UsuariosPage: React.FC<UsuariosPageProps> = ({
                           {u.acesso_car_automatico ? "Sim" : "Não"}
                         </td>
                         <td className={styles.colActions}>
-                          <div className={styles.rowActions}>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              iconOnly
-                              disabled={!permitidoEditar || ocupado}
-                              onClick={() => abrirEditar(u)}
-                              title={
-                                permitidoEditar
+                          <AcoesLinha
+                            rotulo={`Ações de ${u.login_id}`}
+                            acoes={[
+                              {
+                                chave: "editar",
+                                rotulo: "Editar usuário",
+                                icone: <Pencil size={14} strokeWidth={1.75} />,
+                                disabled: !permitidoEditar || ocupado,
+                                title: permitidoEditar
                                   ? "Editar usuário"
-                                  : "Gerente só pode editar usuários padrão"
-                              }
-                              aria-label={`Editar ${u.login_id}`}
-                            >
-                              <Pencil size={14} strokeWidth={1.75} />
-                            </Button>
-
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              iconOnly
-                              disabled={ocupado}
-                              onClick={() => abrirAuditoriaUsuario(u)}
-                              title="Ver auditoria deste usuário"
-                              aria-label={`Ver auditoria de ${u.login_id}`}
-                            >
-                              <History size={14} strokeWidth={1.75} />
-                            </Button>
-
-                            {podeExcluir && u.ativo && ehProprioUsuario && (
-                              <span
-                                className={styles.btnBloqueado}
-                                role="button"
-                                tabIndex={0}
-                                aria-disabled="true"
-                                onClick={() => solicitarInativacao(u)}
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter" || e.key === " ") {
-                                    e.preventDefault();
-                                    solicitarInativacao(u);
-                                  }
-                                }}
-                                title="Você não pode inativar/excluir a sua própria conta"
-                                aria-label="Você não pode inativar/excluir a sua própria conta"
-                              >
-                                <Lock size={14} strokeWidth={1.75} />
-                              </span>
-                            )}
-
-                            {podeExcluir && u.ativo && !ehProprioUsuario && (
-                              <Button
-                                type="button"
-                                variant="ghostDanger"
-                                size="sm"
-                                iconOnly
-                                disabled={ocupado}
-                                onClick={() => solicitarInativacao(u)}
-                                title="Inativar usuário"
-                                aria-label={`Inativar ${u.login_id}`}
-                              >
-                                <UserX size={14} strokeWidth={1.75} />
-                              </Button>
-                            )}
-
-                            {podeExcluir && !u.ativo && (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                iconOnly
-                                disabled={ocupado}
-                                onClick={() => void handleReativar(u)}
-                                title="Reativar usuário"
-                                aria-label={`Reativar ${u.login_id}`}
-                              >
-                                <RotateCcw size={14} strokeWidth={1.75} />
-                              </Button>
-                            )}
-                          </div>
+                                  : "Gerente só pode editar usuários padrão",
+                                ariaLabel: `Editar ${u.login_id}`,
+                                onClick: () => abrirEditar(u),
+                              },
+                              {
+                                chave: "auditoria",
+                                rotulo: "Ver auditoria",
+                                icone: <History size={14} strokeWidth={1.75} />,
+                                disabled: ocupado,
+                                title: "Ver auditoria deste usuário",
+                                ariaLabel: `Ver auditoria de ${u.login_id}`,
+                                onClick: () => abrirAuditoriaUsuario(u),
+                              },
+                              ...(podeExcluir && u.ativo && ehProprioUsuario
+                                ? [
+                                    {
+                                      chave: "inativar-bloqueado",
+                                      rotulo: "Inativar indisponível",
+                                      icone: (
+                                        <Lock size={14} strokeWidth={1.75} />
+                                      ),
+                                      bloqueado: true,
+                                      title:
+                                        "Você não pode inativar/excluir a sua própria conta",
+                                      ariaLabel:
+                                        "Você não pode inativar/excluir a sua própria conta",
+                                      onClick: () => solicitarInativacao(u),
+                                    },
+                                  ]
+                                : []),
+                              ...(podeExcluir && u.ativo && !ehProprioUsuario
+                                ? [
+                                    {
+                                      chave: "inativar",
+                                      rotulo: "Inativar usuário",
+                                      icone: (
+                                        <UserX size={14} strokeWidth={1.75} />
+                                      ),
+                                      perigo: true,
+                                      disabled: ocupado,
+                                      title: "Inativar usuário",
+                                      ariaLabel: `Inativar ${u.login_id}`,
+                                      onClick: () => solicitarInativacao(u),
+                                    },
+                                  ]
+                                : []),
+                              ...(podeExcluir && !u.ativo
+                                ? [
+                                    {
+                                      chave: "reativar",
+                                      rotulo: "Reativar usuário",
+                                      icone: (
+                                        <RotateCcw size={14} strokeWidth={1.75} />
+                                      ),
+                                      disabled: ocupado,
+                                      title: "Reativar usuário",
+                                      ariaLabel: `Reativar ${u.login_id}`,
+                                      onClick: () => void handleReativar(u),
+                                    },
+                                  ]
+                                : []),
+                            ]}
+                          />
                         </td>
                       </tr>
                     );
@@ -415,7 +408,8 @@ export const UsuariosPage: React.FC<UsuariosPageProps> = ({
               onClick={abrirNovo}
               disabled={ocupado}
             >
-              Novo usuário
+              <span className={styles.rotuloCompleto}>Novo usuário</span>
+              <span className={styles.rotuloCurto}>Novo</span>
             </Button>
           )}
           <Button
@@ -425,7 +419,8 @@ export const UsuariosPage: React.FC<UsuariosPageProps> = ({
             onClick={limparFiltros}
             disabled={ocupado || atualizandoLista}
           >
-            Limpar filtros
+            <span className={styles.rotuloCompleto}>Limpar filtros</span>
+            <span className={styles.rotuloCurto}>Limpar</span>
           </Button>
           <Button
             type="button"
@@ -434,7 +429,8 @@ export const UsuariosPage: React.FC<UsuariosPageProps> = ({
             onClick={abrirUltimasAuditorias}
             disabled={ocupado}
           >
-            Últimas auditorias
+            <span className={styles.rotuloCompleto}>Últimas auditorias</span>
+            <span className={styles.rotuloCurto}>Últimas</span>
           </Button>
         </div>
         <span
