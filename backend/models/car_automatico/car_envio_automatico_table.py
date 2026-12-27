@@ -33,7 +33,6 @@ def criar_tabela_envio_car_automatico(cursor=None) -> None:
                     status_envio TEXT DEFAULT 'pendente',
                     ultimo_status TEXT,
                     tentativas INTEGER DEFAULT 0,
-                    FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
                     dia_envio INTEGER DEFAULT 0,
                     enviar_auto INTEGER DEFAULT 1,
                     frequencia_envio TEXT DEFAULT 'semanal',
@@ -43,7 +42,8 @@ def criar_tabela_envio_car_automatico(cursor=None) -> None:
                     ultimo_envio TEXT,
                     ultima_mensagem TEXT,
                     criado_em TEXT,
-                    atualizado_em TEXT
+                    atualizado_em TEXT,
+                    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
                 )
                 """
             )
@@ -53,47 +53,35 @@ def criar_tabela_envio_car_automatico(cursor=None) -> None:
             colunas = cur.fetchall()
             nomes_colunas = [col[1] for col in colunas]
 
-            if "consultar_monitoramento" not in nomes_colunas:
-                cur.execute(
-                    "ALTER TABLE car_envio_automatico ADD COLUMN consultar_monitoramento INTEGER DEFAULT 0"
-                )
-                print("✅ Coluna 'consultar_monitoramento' adicionada.")
-
-            if "ultimo_envio" not in nomes_colunas:
-                cur.execute(
-                    "ALTER TABLE car_envio_automatico ADD COLUMN ultimo_envio TEXT"
-                )
-                print("✅ Coluna 'ultimo_envio' adicionada.")
-
-            if "ultima_mensagem" not in nomes_colunas:
-                cur.execute(
-                    "ALTER TABLE car_envio_automatico ADD COLUMN ultima_mensagem TEXT"
-                )
-                print("✅ Coluna 'ultima_mensagem' adicionada.")
-
-            if "criado_em" not in nomes_colunas:
-                cur.execute(
-                    "ALTER TABLE car_envio_automatico ADD COLUMN criado_em TEXT"
-                )
-                print("✅ Coluna 'criado_em' adicionada.")
-
-            if "atualizado_em" not in nomes_colunas:
-                cur.execute(
-                    "ALTER TABLE car_envio_automatico ADD COLUMN atualizado_em TEXT"
-                )
-                print("✅ Coluna 'atualizado_em' adicionada.")
+            colunas_faltantes = {
+                "car_federal": "TEXT",
+                "nome_proprietario": "TEXT",
+                "data_cadastro": "TIMESTAMP",
+                "ultima_consulta": "TIMESTAMP",
+                "ultimo_status": "TEXT",
+                "tentativas": "INTEGER",
+                "consultar_monitoramento": "INTEGER",
+                "ultimo_envio": "TEXT",
+                "ultima_mensagem": "TEXT",
+                "criado_em": "TEXT",
+                "atualizado_em": "TEXT",
+                "dia_envio": "INTEGER",
+                "enviar_auto": "INTEGER",
+                "frequencia_envio": "TEXT",
+                "consultar_primi": "INTEGER",
+                "consultar_tela_3": "INTEGER",
+                "ativo": "INTEGER",
+                "status_envio": "TEXT",
+            }
+            for coluna, tipo_sql in colunas_faltantes.items():
+                if coluna not in nomes_colunas:
+                    cur.execute(
+                        f"ALTER TABLE car_envio_automatico ADD COLUMN {coluna} {tipo_sql}"
+                    )
+                    print(f"✅ Coluna '{coluna}' adicionada.")
+                    nomes_colunas.append(coluna)
 
             print("✅ Tabela car_envio_automatico verificada!")
-
-        cur.execute(
-            "CREATE INDEX IF NOT EXISTS idx_car_auto_usuario ON car_envio_automatico(usuario_id)"
-        )
-        cur.execute(
-            "CREATE INDEX IF NOT EXISTS idx_car_auto_ativo_envio ON car_envio_automatico(ativo, enviar_auto, status_envio)"
-        )
-        cur.execute(
-            "CREATE INDEX IF NOT EXISTS idx_car_auto_estadual ON car_envio_automatico(car_estadual)"
-        )
 
     if cursor is not None:
         _rodar(cursor)

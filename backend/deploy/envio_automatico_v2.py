@@ -1,14 +1,13 @@
-# deploy/envio_automatico_v2.py
 #!/usr/bin/env python3
 """Runner agendado do CAR Automático (v2) com lock de processo e respiro em lote."""
 
 from __future__ import annotations
 
 from datetime import datetime
-import fcntl
 import os
 from pathlib import Path
 import sys
+import tempfile
 import time
 
 # backend/deploy/<arquivo> → sobe até a raiz do projeto (safapf_3).
@@ -18,60 +17,48 @@ if str(RAIZ) not in sys.path:
 os.chdir(RAIZ)
 
 from backend.app import create_app  # noqa: E402
-from backend.models.car_automatico import TABELA_CAR_ENVIO_AUTOMATICO  # noqa: E402
-from backend.routes.car_automatico.service import executar_envio_car  # noqa: E402
-from backend.utils.database.db_validacion import get_db_connection, with_retry  # noqa: E402
+from backend.routes.car_automatico.envio.dispatch import (  # noqa: E402
+    listar_ids_elegiveis_envio_automatico,
+    processar_envios_automaticos_service,
+)
 
-LOCK_FILE = Path("/tmp/safa_car_automatico_v2.lock")
+LOCK_FILE = Path(tempfile.gettempdir()) / "safa_car_automatico_v2.lock"
 
 
-def _deve_rodar_hoje(frequencia: str, dia_envio: int, hoje: datetime, forcar: bool) -> bool:
-    if forcar:
+def _adquirir_lock(lock_fp) -> bool:
+    if os.name == "nt":
+        import msvcrt
+
+        try:
+            lock_fp.seek(0)
+            msvcrt.locking(lock_fp.fileno(), msvcrt.LK_NBLCK, 1)
+            return True
+        except OSError:
+            return False
+
+    import fcntl
+
+    try:
+        fcntl.flock(lock_fp.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         return True
-    freq = (frequencia or "semanal").strip().lower()
-    if freq == "diario":
-        return True
-    if freq == "semanal":
-        # 6 = domingo (alinhado ao seletor Semanal (Domingo) do modalConfig)
-        alvo = int(dia_envio) % 7 if dia_envio else 6
-        return hoje.weekday() == alvo
-    if freq == "quinzenal":
-        return hoje.day in (1, 15)
-    if freq == "mensal":
-        alvo_dia = int(dia_envio or 1)
-        return hoje.day == (alvo_dia if 1 <= alvo_dia <= 28 else 1)
-    return False
+    except BlockingIOError:
+        return False
 
 
-def _buscar_ids_elegiveis(hoje: datetime, forcar: bool) -> list[dict]:
-    def _executar() -> list[dict]:
-        with get_db_connection() as conn:
-            cur = conn.cursor()
-            try:
-                cur.execute(
-                    f"""
-                    SELECT id, usuario_id, frequencia_envio, dia_envio, enviar_auto
-                    FROM {TABELA_CAR_ENVIO_AUTOMATICO}
-                    WHERE COALESCE(ativo, 1) = 1
-                      AND COALESCE(enviar_auto, 1) = 1
-                    ORDER BY id ASC
-                    """
-                )
-                return [dict(r) for r in cur.fetchall()]
-            finally:
-                cur.close()
+def _liberar_lock(lock_fp) -> None:
+    if os.name == "nt":
+        import msvcrt
 
-    rows = with_retry(_executar) or []
-    return [
-        r
-        for r in rows
-        if _deve_rodar_hoje(
-            str(r.get("frequencia_envio") or "semanal"),
-            int(r.get("dia_envio") or 0),
-            hoje,
-            forcar,
-        )
-    ]
+        try:
+            lock_fp.seek(0)
+            msvcrt.locking(lock_fp.fileno(), msvcrt.LK_UNLCK, 1)
+        except OSError:
+            pass
+        return
+
+    import fcntl
+
+    fcntl.flock(lock_fp.fileno(), fcntl.LOCK_UN)
 
 
 def processar_envios_agendados(*, forcar: bool = False, pausa_entre_itens: float = 0.05) -> None:
@@ -79,32 +66,35 @@ def processar_envios_agendados(*, forcar: bool = False, pausa_entre_itens: float
     hoje = datetime.now()
 
     with app.app_context():
-        elegiveis = _buscar_ids_elegiveis(hoje, forcar=forcar)
-        print(f"[CAR_AUTO_V2] Itens elegíveis ({hoje.strftime('%d/%m/%Y %H:%M:%S')}): {len(elegiveis)}")
+        elegiveis = listar_ids_elegiveis_envio_automatico(agora=hoje, forcar=forcar)
+        print(
+            f"[CAR_AUTO_V2] Itens elegíveis ({hoje.strftime('%d/%m/%Y %H:%M:%S')}): {len(elegiveis)}"
+        )
+        if not elegiveis:
+            return
 
-        for item in elegiveis:
-            car_id = int(item["id"])
-            uid = item["usuario_id"]
-            res = executar_envio_car(
-                car_id=car_id,
-                usuario_id=uid,
-                nome_usuario=f"cron_user_{uid}",
-                ver_todos=True,
-                ip_address="127.0.0.1",
-                user_agent="car-automatico-cron-v2",
-            )
-            print(f"  - car_id={car_id} user_id={uid} ok={res.get('ok')} msg={res.get('mensagem')}")
-            if pausa_entre_itens > 0:
-                time.sleep(pausa_entre_itens)
+        res = processar_envios_automaticos_service(
+            ver_todos=True,
+            pausa_entre_itens=pausa_entre_itens,
+            app=app,
+            forcar=forcar,
+        )
+        print(
+            f"[CAR_AUTO_V2] enviados={res.get('enviados')} "
+            f"erros={len(res.get('erros') or [])} msg={res.get('mensagem')}"
+        )
+        if pausa_entre_itens > 0:
+            time.sleep(pausa_entre_itens)
 
 
 def main() -> int:
     forcar = "--forcar" in sys.argv
     LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(LOCK_FILE, "w", encoding="utf-8") as lock_fp:
-        try:
-            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+    with open(LOCK_FILE, "a+b") as lock_fp:
+        if lock_fp.seek(0, os.SEEK_END) == 0:
+            lock_fp.write(b"0")
+            lock_fp.flush()
+        if not _adquirir_lock(lock_fp):
             print("[CAR_AUTO_V2] Outra execução já está em andamento. Saindo.")
             return 0
 
@@ -112,7 +102,7 @@ def main() -> int:
             processar_envios_agendados(forcar=forcar)
             return 0
         finally:
-            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_UN)
+            _liberar_lock(lock_fp)
 
 
 if __name__ == "__main__":

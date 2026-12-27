@@ -41,25 +41,25 @@ def criar_tabela_car_auto_configuracoes(cursor=None) -> None:
 
             if "email_padrao" not in nomes_colunas:
                 cur.execute(
-                    "ALTER TABLE car_auto_configuracoes ADD COLUMN email_padrao TEXT DEFAULT ''"
+                    "ALTER TABLE car_auto_configuracoes ADD COLUMN email_padrao TEXT"
                 )
                 print("✅ Coluna 'email_padrao' adicionada.")
 
             if "frequencia_envio" not in nomes_colunas:
                 cur.execute(
-                    "ALTER TABLE car_auto_configuracoes ADD COLUMN frequencia_envio TEXT DEFAULT 'semanal'"
+                    "ALTER TABLE car_auto_configuracoes ADD COLUMN frequencia_envio TEXT"
                 )
                 print("✅ Coluna 'frequencia_envio' adicionada.")
 
             if "dia_envio" not in nomes_colunas:
                 cur.execute(
-                    "ALTER TABLE car_auto_configuracoes ADD COLUMN dia_envio INTEGER DEFAULT 0"
+                    "ALTER TABLE car_auto_configuracoes ADD COLUMN dia_envio INTEGER"
                 )
                 print("✅ Coluna 'dia_envio' adicionada.")
 
             if "enviar_auto" not in nomes_colunas:
                 cur.execute(
-                    "ALTER TABLE car_auto_configuracoes ADD COLUMN enviar_auto INTEGER DEFAULT 1"
+                    "ALTER TABLE car_auto_configuracoes ADD COLUMN enviar_auto INTEGER"
                 )
                 print("✅ Coluna 'enviar_auto' adicionada.")
 
@@ -76,10 +76,6 @@ def criar_tabela_car_auto_configuracoes(cursor=None) -> None:
                 print("✅ Coluna 'atualizado_em' adicionada.")
 
             print("✅ Tabela car_auto_configuracoes verificada!")
-
-        cur.execute(
-            "CREATE UNIQUE INDEX IF NOT EXISTS idx_car_auto_config_usuario ON car_auto_configuracoes(usuario_id)"
-        )
 
     if cursor is not None:
         _rodar(cursor)

@@ -26,7 +26,7 @@ def formatar_car_row(row: dict[str, Any]) -> dict[str, Any]:
         "status_envio": (row.get("status_envio") or "pendente").strip().lower(),
         "ultima_consulta": row.get("ultima_consulta") or "",
         "ultimo_envio": row.get("ultimo_envio") or "",
-        "ultima_mensagem": row.get("ultima_mensagem") or "",
+        "ultima_mensagem": row.get("ultima_mensagem") or row.get("ultimo_status") or "",
         "criado_em": row.get("criado_em") or "",
         "atualizado_em": row.get("atualizado_em") or "",
     }

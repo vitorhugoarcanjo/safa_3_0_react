@@ -2,11 +2,13 @@
 
 from backend.utils.database.db_validacion import get_db_connection
 
-COLUNAS_PESQUISA_ESPERADAS: dict[str, str] = {
-    "user_id": "INTEGER NOT NULL",
-    "modulo": "TEXT NOT NULL DEFAULT 'boi_na_linha'",
-    "cnpjcpf": "TEXT NOT NULL",
-    "data_pesquisa": "TEXT NOT NULL DEFAULT (datetime('now'))",
+# Migração de tabela antiga é só estrutural: adiciona coluna sem DEFAULT,
+# para não gravar valor fictício nos registros históricos.
+COLUNAS_PESQUISA_ALTER: dict[str, str] = {
+    "user_id": "INTEGER",
+    "modulo": "TEXT",
+    "cnpjcpf": "TEXT",
+    "data_pesquisa": "TEXT",
 }
 
 
@@ -32,17 +34,10 @@ def criar_tabela_pesquisas_trabalho_escravo() -> None:
         cursor.execute("PRAGMA table_info(pesquisas_trabalho_escravo)")
         colunas_existentes = {col[1] for col in cursor.fetchall()}
 
-        for coluna, tipo_sql in COLUNAS_PESQUISA_ESPERADAS.items():
+        for coluna, tipo_sql in COLUNAS_PESQUISA_ALTER.items():
             if coluna not in colunas_existentes:
                 cursor.execute(
                     f"ALTER TABLE pesquisas_trabalho_escravo ADD COLUMN {coluna} {tipo_sql}"
                 )
-
-        cursor.execute(
-            """
-            CREATE UNIQUE INDEX IF NOT EXISTS idx_pesquisas_te_user_modulo_doc
-            ON pesquisas_trabalho_escravo (user_id, modulo, cnpjcpf)
-            """
-        )
 
         conn.commit()

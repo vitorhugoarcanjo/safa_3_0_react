@@ -2,8 +2,8 @@
 """Pacote do domínio de CAR Automático."""
 
 from backend.routes.car_automatico.routes import car_automatico_bp
-from backend.routes.car_automatico.service import iniciar_scheduler_car_automatico
 
-iniciar_scheduler_car_automatico()
-
+# O envio agendado em produção fica no cron (envio_automatico_v2.py),
+# como no V1. Não iniciar thread no import: create_app() do Gunicorn
+# e do cron dispararia envios em paralelo.
 __all__ = ["car_automatico_bp"]

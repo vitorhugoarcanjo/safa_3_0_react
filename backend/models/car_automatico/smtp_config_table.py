@@ -47,13 +47,13 @@ def criar_tabela_smtp_config(cursor=None) -> None:
 
             if "smtp_server" not in nomes_colunas:
                 cur.execute(
-                    "ALTER TABLE smtp_config ADD COLUMN smtp_server TEXT DEFAULT 'smtp.gmail.com'"
+                    "ALTER TABLE smtp_config ADD COLUMN smtp_server TEXT"
                 )
                 print("✅ Coluna 'smtp_server' adicionada.")
 
             if "smtp_port" not in nomes_colunas:
                 cur.execute(
-                    "ALTER TABLE smtp_config ADD COLUMN smtp_port INTEGER DEFAULT 587"
+                    "ALTER TABLE smtp_config ADD COLUMN smtp_port INTEGER"
                 )
                 print("✅ Coluna 'smtp_port' adicionada.")
 
@@ -71,7 +71,7 @@ def criar_tabela_smtp_config(cursor=None) -> None:
 
             if "smtp_enabled" not in nomes_colunas:
                 cur.execute(
-                    "ALTER TABLE smtp_config ADD COLUMN smtp_enabled INTEGER DEFAULT 1"
+                    "ALTER TABLE smtp_config ADD COLUMN smtp_enabled INTEGER"
                 )
                 print("✅ Coluna 'smtp_enabled' adicionada.")
 
@@ -87,11 +87,13 @@ def criar_tabela_smtp_config(cursor=None) -> None:
                 )
                 print("✅ Coluna 'atualizado_em' adicionada.")
 
-            print("✅ Tabela smtp_config verificada!")
+            if "usuario_id" not in nomes_colunas:
+                cur.execute(
+                    "ALTER TABLE smtp_config ADD COLUMN usuario_id INTEGER"
+                )
+                print("✅ Coluna 'usuario_id' adicionada.")
 
-        cur.execute(
-            "CREATE INDEX IF NOT EXISTS idx_smtp_config_usuario ON smtp_config(usuario_id)"
-        )
+            print("✅ Tabela smtp_config verificada!")
 
     if cursor is not None:
         _rodar(cursor)

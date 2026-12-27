@@ -12,10 +12,6 @@ from backend.utils.database.db_validacion import get_db_connection, with_retry
 
 logger = logging.getLogger(__name__)
 
-_COLUNAS_CAR_CACHE: set[str] | None = None
-_COLUNAS_SMTP_CACHE: set[str] | None = None
-_COLUNAS_CFG_CACHE: set[str] | None = None
-
 
 def _obter_colunas_tabela(conn: sqlite3.Connection, tabela: str) -> set[str]:
     cur = conn.cursor()
@@ -24,33 +20,15 @@ def _obter_colunas_tabela(conn: sqlite3.Connection, tabela: str) -> set[str]:
 
 
 def _obter_colunas_car(conn: sqlite3.Connection) -> set[str]:
-    global _COLUNAS_CAR_CACHE
-    if _COLUNAS_CAR_CACHE is not None:
-        return _COLUNAS_CAR_CACHE
-    cols = _obter_colunas_tabela(conn, "car_envio_automatico")
-    if cols:
-        _COLUNAS_CAR_CACHE = cols
-    return cols
+    return _obter_colunas_tabela(conn, "car_envio_automatico")
 
 
 def _obter_colunas_smtp(conn: sqlite3.Connection) -> set[str]:
-    global _COLUNAS_SMTP_CACHE
-    if _COLUNAS_SMTP_CACHE is not None:
-        return _COLUNAS_SMTP_CACHE
-    cols = _obter_colunas_tabela(conn, "smtp_config")
-    if cols:
-        _COLUNAS_SMTP_CACHE = cols
-    return cols
+    return _obter_colunas_tabela(conn, "smtp_config")
 
 
 def _obter_colunas_cfg(conn: sqlite3.Connection) -> set[str]:
-    global _COLUNAS_CFG_CACHE
-    if _COLUNAS_CFG_CACHE is not None:
-        return _COLUNAS_CFG_CACHE
-    cols = _obter_colunas_tabela(conn, "car_auto_configuracoes")
-    if cols:
-        _COLUNAS_CFG_CACHE = cols
-    return cols
+    return _obter_colunas_tabela(conn, "car_auto_configuracoes")
 
 
 def _rows_to_dicts(cursor: sqlite3.Cursor, rows: list[Any]) -> list[dict[str, Any]]:
@@ -78,7 +56,6 @@ def _select_colunas_car(cols: set[str]) -> str:
         "consultar_tela_3",
         "consultar_primi",
         "consultar_monitoramento",
-        "frequencia_dias",
         "frequencia_envio",
         "dia_envio",
         "enviar_auto",
@@ -87,6 +64,7 @@ def _select_colunas_car(cols: set[str]) -> str:
         "ultimo_envio",
         "status_envio",
         "ultima_mensagem",
+        "ultimo_status",
         "criado_em",
         "atualizado_em",
     ]
@@ -301,11 +279,10 @@ def inserir_car_db(
                 "nome_proprietario": dados.get("nome_proprietario"),
                 "email_destino": dados.get("email_destino"),
                 "consultar_tela_3": int(dados.get("consultar_tela_3", 1)),
-                "consultar_primi": int(dados.get("consultar_primi", 1)),
-                "consultar_monitoramento": int(dados.get("consultar_monitoramento", 1)),
-                "frequencia_dias": int(dados.get("frequencia_dias", 7)),
+                "consultar_primi": int(dados.get("consultar_primi", 0)),
+                "consultar_monitoramento": int(dados.get("consultar_monitoramento", 0)),
                 "frequencia_envio": dados.get("frequencia_envio", "semanal"),
-                "dia_envio": int(dados.get("dia_envio", 1)),
+                "dia_envio": int(dados.get("dia_envio", 0)),
                 "enviar_auto": int(dados.get("enviar_auto", 1)),
                 "ativo": int(dados.get("ativo", 1)),
                 "status_envio": dados.get("status_envio", "pendente"),
@@ -343,7 +320,6 @@ def atualizar_car_db(car_id: int, dados: dict[str, Any]) -> bool:
         "consultar_tela_3",
         "consultar_primi",
         "consultar_monitoramento",
-        "frequencia_dias",
         "frequencia_envio",
         "dia_envio",
         "enviar_auto",
@@ -580,6 +556,9 @@ def atualizar_status_execucao_car_db(
             if "ultima_mensagem" in cols:
                 sets.append("ultima_mensagem = ?")
                 params.append(texto_msg)
+            if "ultimo_status" in cols:
+                sets.append("ultimo_status = ?")
+                params.append(texto_msg)
             if deve_marcar_consulta and "ultima_consulta" in cols:
                 sets.append("ultima_consulta = datetime('now', 'localtime')")
             if deve_marcar_envio and "ultimo_envio" in cols:
@@ -596,6 +575,41 @@ def atualizar_status_execucao_car_db(
                 f"UPDATE car_envio_automatico SET {', '.join(sets)} WHERE id = ?",
                 params,
             )
+
+            cur.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='car_envio_automatico_log'"
+            )
+            deve_registrar_log = deve_marcar_envio or (
+                status_envio == "erro" and not deve_marcar_consulta
+            )
+            if cur.fetchone() is not None and deve_registrar_log:
+                cur.execute(
+                    "SELECT usuario_id FROM car_envio_automatico WHERE id = ?",
+                    (int(car_id),),
+                )
+                dono = cur.fetchone()
+                usuario_log = int(dono[0]) if dono and dono[0] is not None else None
+                cur.execute("PRAGMA table_info(car_envio_automatico_log)")
+                cols_log = {str(r[1]) for r in cur.fetchall()}
+                if "usuario_id" in cols_log:
+                    cur.execute(
+                        """
+                        INSERT INTO car_envio_automatico_log
+                        (car_envio_automatico_id, usuario_id, data_envio, status, mensagem)
+                        VALUES (?, ?, datetime('now', 'localtime'), ?, ?)
+                        """,
+                        (int(car_id), usuario_log, status_envio, texto_msg),
+                    )
+                else:
+                    cur.execute(
+                        """
+                        INSERT INTO car_envio_automatico_log
+                        (car_envio_automatico_id, data_envio, status, mensagem)
+                        VALUES (?, datetime('now', 'localtime'), ?, ?)
+                        """,
+                        (int(car_id), status_envio, texto_msg),
+                    )
+
             conn.commit()
 
     with_retry(_op)

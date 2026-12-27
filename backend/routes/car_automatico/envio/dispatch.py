@@ -24,7 +24,6 @@ from backend.routes.car_automatico.envio.relatorios import (
 from backend.routes.car_automatico.queries import (
     atualizar_status_execucao_car_db,
     buscar_car_por_id_db,
-    listar_cars_db,
     obter_configuracao_usuario_db,
 )
 
@@ -529,26 +528,101 @@ def executar_envio_lote_cars(
     }
 
 
-def _car_elegivel_envio_automatico(car: dict[str, Any], agora: datetime) -> bool:
-    if int(car.get("ativo") or 0) != 1 or int(car.get("enviar_auto") or 0) != 1:
-        return False
-    freq = str(car.get("frequencia_envio") or "semanal").strip().lower()
+def deve_rodar_hoje(
+    frequencia: str | None,
+    dia_envio: int | None,
+    hoje: datetime,
+    forcar: bool = False,
+) -> bool:
+    """Aplica as regras de calendário do V1, com as extensões da tela V2."""
+    if forcar:
+        return True
+    freq = str(frequencia or "semanal").strip().lower()
+    if freq in ("", "semanal"):
+        # V1: envio semanal na segunda-feira (weekday 0), independente de dia_envio.
+        return hoje.weekday() == 0
+    if freq == "quinzenal":
+        return hoje.day in (1, 15)
+    if freq == "mensal":
+        return hoje.day == 1
     if freq == "diario":
         return True
-    dia_envio = int(car.get("dia_envio") or 0)
-    if freq == "semanal":
-        return agora.weekday() == (dia_envio % 7)
-    if freq == "quinzenal":
-        ultimo = str(car.get("ultimo_envio") or "").strip()
-        if not ultimo:
-            return True
+    if freq == "personalizado":
         try:
-            return (agora - datetime.fromisoformat(ultimo[:19])).days >= 14
-        except ValueError:
-            return True
-    if freq == "mensal":
-        return agora.day == (dia_envio if dia_envio > 0 else 1)
-    return True
+            alvo = int(dia_envio or 0)
+        except (TypeError, ValueError):
+            return False
+        return 1 <= alvo <= 31 and hoje.day == alvo
+    return False
+
+
+def _car_elegivel_envio_automatico(car: dict[str, Any], agora: datetime) -> bool:
+    """Mantido para testes pontuais; a seleção real usa a config do usuário."""
+    if int(car.get("ativo") or 0) != 1:
+        return False
+    return deve_rodar_hoje(
+        str(car.get("frequencia_envio") or "semanal"),
+        int(car.get("dia_envio") or 0),
+        agora,
+        False,
+    )
+
+
+def listar_ids_elegiveis_envio_automatico(
+    *,
+    agora: datetime | None = None,
+    forcar: bool = False,
+    usuario_id: Any = None,
+    ver_todos: bool = True,
+) -> list[int]:
+    """Seleciona CARs como o V1: ativo=1, config do usuário com enviar_auto=1."""
+    from backend.utils.database.db_validacion import get_db_connection
+
+    hoje = agora or datetime.now()
+    uid = _to_int(usuario_id)
+
+    with get_db_connection() as conn:
+        cur = conn.cursor()
+        try:
+            cur.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='car_envio_automatico'"
+            )
+            if cur.fetchone() is None:
+                return []
+            cur.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='car_auto_configuracoes'"
+            )
+            if cur.fetchone() is None:
+                return []
+
+            sql = """
+                SELECT c.id, cfg.frequencia_envio, cfg.dia_envio
+                FROM car_envio_automatico c
+                JOIN car_auto_configuracoes cfg
+                  ON cfg.id = (
+                      SELECT MIN(x.id)
+                      FROM car_auto_configuracoes x
+                      WHERE x.usuario_id = c.usuario_id
+                  )
+                WHERE COALESCE(c.ativo, 1) = 1
+                  AND COALESCE(cfg.enviar_auto, 1) = 1
+            """
+            params: list[Any] = []
+            if not ver_todos and uid is not None:
+                sql += " AND c.usuario_id = ?"
+                params.append(uid)
+            sql += " ORDER BY c.id ASC"
+            cur.execute(sql, params)
+            rows = cur.fetchall()
+        finally:
+            cur.close()
+
+    elegiveis: list[int] = []
+    for row in rows:
+        car_id = int(row[0])
+        if deve_rodar_hoje(row[1], row[2], hoje, forcar):
+            elegiveis.append(car_id)
+    return elegiveis
 
 
 def processar_envios_automaticos_service(
@@ -557,17 +631,16 @@ def processar_envios_automaticos_service(
     ver_todos: bool = True,
     pausa_entre_itens: float = 0.05,
     app: Any = None,
+    forcar: bool = False,
 ) -> dict[str, Any]:
     with _contexto_flask(app):
         agora = datetime.now()
-        rows = listar_cars_db(
-            usuario_id=usuario_id, ver_todos=ver_todos, status="ativo"
+        elegiveis = listar_ids_elegiveis_envio_automatico(
+            agora=agora,
+            forcar=forcar,
+            usuario_id=usuario_id,
+            ver_todos=ver_todos,
         )
-        elegiveis = [
-            int(r["id"])
-            for r in rows
-            if r.get("id") is not None and _car_elegivel_envio_automatico(r, agora)
-        ]
         if not elegiveis:
             return {
                 "ok": True,
