@@ -1,7 +1,7 @@
 # Padrão de módulo SAFA (front, back e banco)
 
 Guia para criar ou ajustar um módulo novo **no mesmo desenho dos que já existem**.
-O visual das telas continua em `PADRAO-UI-SAFA.md` e `CONVENCOES-CSS.md`.
+O visual das telas continua em `PADRAO-UI-SAFA.md`, `CONVENCOES-CSS.md` e `PADRAO-UI-COMPARTILHADOS.md`.
 
 Referências reais:
 
@@ -34,6 +34,7 @@ Não misturar: pasta `analise-imovel-rural` no front, ou API `/api/analise_imove
 ```
 projeto_safa_react/
 ├── PADRAO-UI-SAFA.md              # visual das telas
+├── PADRAO-UI-COMPARTILHADOS.md    # componentes e CSS reutilizáveis
 ├── PADRAO-MODULO-SAFA.md          # este arquivo
 ├── CONVENCOES-CSS.md
 │

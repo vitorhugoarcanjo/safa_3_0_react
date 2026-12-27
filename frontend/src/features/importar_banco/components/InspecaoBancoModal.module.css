@@ -1,0 +1,165 @@
+/* frontend/src/features/importar_banco/components/InspecaoBancoModal.module.css */
+.conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.resumoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.metricaCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--raio-item);
+  border: 1px solid var(--borda-suave);
+  background: var(--superficie-sutil);
+}
+
+.metricaRotulo {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.metricaValor {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+}
+
+.secaoTitulo {
+  margin: 0 0 8px 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+}
+
+.modulosGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.moduloCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--raio-item);
+  border: 1px solid var(--borda-suave);
+  background: var(--superficie-card);
+}
+
+.moduloTopo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.moduloNome {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+}
+
+.moduloDetalhe {
+  font-size: 0.78rem;
+  color: var(--texto-secundario);
+}
+
+.listaAvisos {
+  composes: rolagemFinaLista from "../../../styles/scroll.module.css";
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.avisoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--raio-item);
+  border: 1px solid var(--borda-suave);
+  background: var(--superficie-sutil);
+}
+
+.avisoItemCritico {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+}
+
+.avisoCabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.avisoTitulo {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+}
+
+.avisoImpacto {
+  font-size: 0.76rem;
+  color: var(--texto-secundario);
+}
+
+.alertaConfirmacao {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--raio-item);
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);
+  background: color-mix(in srgb, var(--warning) 10%, var(--superficie-card));
+  font-size: 0.83rem;
+  color: var(--texto-principal);
+  cursor: pointer;
+}
+
+.alertaConfirmacao input {
+  margin-top: 2px;
+  accent-color: var(--danger);
+}
+
+.alertaConfirmacao input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.camposConfirmacao {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 12px;
+}
+
+.badge { composes: badge from "../../../styles/badge.module.css"; }
+.badgeComPonto { composes: comPonto from "../../../styles/badge.module.css"; }
+.badgeOk { composes: tomPrimario from "../../../styles/badge.module.css"; }
+.badgeErro { composes: tomPerigo from "../../../styles/badge.module.css"; }
+
+.badgeAviso {
+  --tom: var(--warning);
+}
+
+@media (max-width: 640px) {
+  .camposConfirmacao {
+    grid-template-columns: 1fr;
+  }
+}

@@ -18,6 +18,7 @@ from backend.config.criar_indices import criar_indices
 from backend.config.imports_rotas import registrar_rotas
 from backend.config.imports_tabelas import criar_tabelas
 from backend.config.settings import Config, settings
+from backend.utils.database.db_gpkg import close_gpkg_db
 from backend.utils.database.db_validacion import close_db
 from backend.utils.responses import api_erro, api_ok
 
@@ -92,6 +93,7 @@ def create_app(config_class=Config) -> Flask:
         criar_indices()
         _garantir_mapa_modulos_dev(flask_app)
     flask_app.teardown_appcontext(close_db)
+    flask_app.teardown_appcontext(close_gpkg_db)
 
     # Registra todos os módulos/blueprints da API (/api/auth, etc.)
     registrar_rotas(flask_app)
@@ -124,6 +126,13 @@ def create_app(config_class=Config) -> Flask:
     def method_not_allowed(_error):
         return api_erro("Método HTTP não permitido.", status=405)
 
+    @flask_app.errorhandler(413)
+    def request_too_large(_error):
+        return api_erro(
+            "Arquivo enviado excede o tamanho máximo permitido.",
+            status=413,
+        )
+
     @flask_app.errorhandler(500)
     def internal_error(_error):
         # Evita expor detalhes internos ao cliente; erros reais devem ir para log no serviço
@@ -138,4 +147,5 @@ def create_app(config_class=Config) -> Flask:
 
 if __name__ == "__main__":
     safa_app = create_app()
-    safa_app.run(host="0.0.0.0", port=5000, debug=settings.DEBUG)
+    # threaded: o GET de progresso responde enquanto índices/backup ainda rodam.
+    safa_app.run(host="0.0.0.0", port=5000, debug=settings.DEBUG, threaded=True)

@@ -28,7 +28,7 @@
   align-items: center;
   gap: 6px;
   width: 100%;
-  max-width: 340px;
+  max-width: 420px;
   padding: 28px 24px 24px;
   text-align: center;
   border-radius: var(--raio-card);
@@ -130,6 +130,15 @@
   line-height: 1.4;
   color: var(--warning);
   animation: fundoEntra 0.3s ease both;
+}
+
+.percentual {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--primary);
 }
 
 /* ==========================================================================

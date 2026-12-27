@@ -153,10 +153,14 @@ export const LoadingModal: React.FC<LoadingModalProps> = ({
           {subtitle}
         </p>
 
-        {demorando && !concluindo ? (
+        {demorando && progress === undefined && !concluindo ? (
           <p className={styles.aviso} role="status">
             Isso está demorando mais que o normal. Aguarde...
           </p>
+        ) : null}
+
+        {progress !== undefined && !concluindo ? (
+          <p className={styles.percentual}>{Math.round(limitar(progress))}%</p>
         ) : null}
 
         <div className={styles.track} aria-hidden="true">

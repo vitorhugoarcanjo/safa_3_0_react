@@ -1,0 +1,13 @@
+/* frontend/src/features/importar_banco/components/EditarDataBaseModal.module.css */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.textoAjuda {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--texto-secundario);
+  line-height: 1.45;
+}

@@ -79,6 +79,12 @@ class Config:
     # Tempo de espera (segundos) caso o SQLite/GPKG esteja ocupado em escrita/leitura
     DB_TIMEOUT = int(os.getenv("DB_TIMEOUT", "30"))
 
+    # Upload da base GeoPackage (~20 GB). 32 GiB evita bloquear .gpkg/.zip grandes
+    # e ainda impede envio ilimitado. Flask default seria None (sem teto).
+    MAX_CONTENT_LENGTH = int(
+        os.getenv("MAX_CONTENT_LENGTH", str(32 * 1024 * 1024 * 1024))
+    )
+
     # --- Sessão e cookies ---
     SESSION_MINUTES = int(os.getenv("SESSION_MINUTES", "60"))
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=SESSION_MINUTES)

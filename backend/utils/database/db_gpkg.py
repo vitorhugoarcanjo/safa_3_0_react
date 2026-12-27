@@ -1,12 +1,12 @@
 """Acesso ao banco GeoPackage (.gpkg) dinâmico e detecção automática da data da base."""
 
-from contextlib import contextmanager
-from datetime import datetime
-from pathlib import Path
 import re
 import sqlite3
 import threading
 import time
+from contextlib import contextmanager
+from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from flask import current_app, g
@@ -126,9 +126,9 @@ def obter_metadados_gpkg() -> dict[str, Any]:
     """
     Retorna informações do arquivo .gpkg ativo para exibição/auditoria:
 - arquivo: nome do arquivo
-- data_base: data no formato DD/MM/YYYY (extraída do nome ou do mtime do arquivo)
+- data_base: data no formato DD/MM/YYYY (prioriza controle_base_gpkg; fallback nome/mtime)
 - data_base_iso: YYYY-MM-DD
-- origem_data: 'nome_arquivo' ou 'arquivo_mtime'
+- origem_data: 'controle_sistema:<origem>', 'nome_arquivo' ou 'arquivo_mtime'
     """
     caminho = obter_caminho_gpkg_ativo()
     stat = caminho.stat()
@@ -140,6 +140,12 @@ def obter_metadados_gpkg() -> dict[str, Any]:
         data_iso = dt_mtime.strftime("%Y-%m-%d")
         data_br = dt_mtime.strftime("%d/%m/%Y")
         origem_data = "arquivo_mtime"
+
+    data_ctrl_iso, data_ctrl_br, origem_ctrl = _consultar_data_controle_sistema()
+    if data_ctrl_iso and data_ctrl_br:
+        data_iso = data_ctrl_iso
+        data_br = data_ctrl_br
+        origem_data = f"controle_sistema:{origem_ctrl}"
 
     return {
         "arquivo": caminho.name,
@@ -234,3 +240,48 @@ def with_gpkg_retry(func, max_retries: int = 3, delay: float = 0.5):
                 continue
             raise
     return None
+
+
+def invalidar_cache_gpkg() -> None:
+    """Limpa o cache de caminho do .gpkg ativo após troca/atualização da base."""
+    global _cache_caminho, _cache_expira_em
+    with _cache_lock:
+        _cache_caminho = None
+        _cache_expira_em = 0.0
+
+
+def liberar_gpkg_para_troca_arquivo() -> None:
+    """Fecha conexão da requisição e invalida cache antes de substituir o .gpkg."""
+    invalidar_cache_gpkg()
+    try:
+        close_gpkg_db()
+    except RuntimeError:
+        pass
+
+
+def _consultar_data_controle_sistema() -> tuple[str | None, str | None, str | None]:
+    """
+    Consulta data_referencia_base e origem na tabela controle_base_gpkg (validacion.db).
+    Retorna (data_iso, data_br, origem) ou (None, None, None) se indisponível.
+    """
+    try:
+        from backend.utils.database.db_validacion import get_db_connection
+
+        with get_db_connection() as conn:
+            row = conn.execute(
+                """
+                SELECT data_referencia_base, origem
+                FROM controle_base_gpkg
+                WHERE ativo = 1
+                ORDER BY id DESC
+                LIMIT 1
+                """
+            ).fetchone()
+            if not row or not row[0]:
+                return None, None, None
+
+            data_iso = str(row[0]).strip()[:10]
+            dt = datetime.strptime(data_iso, "%Y-%m-%d")
+            return data_iso, dt.strftime("%d/%m/%Y"), str(row[1] or "manual")
+    except (ImportError, sqlite3.Error, ValueError, TypeError, OSError):
+        return None, None, None

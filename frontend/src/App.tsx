@@ -34,6 +34,7 @@ import { BoiNaLinhaPage } from "./features/boi_na_linha/pages/BoiNaLinhaPage";
 import { ProtocoloPrimiPage } from "./features/protocolo_primi/pages/ProtocoloPrimiPage";
 import { UsuariosPage } from "./features/usuarios/pages/UsuariosPage";
 import { MasterMapaPage } from "./features/master_mapa/pages/MasterMapaPage";
+import { ImportarBancoPage } from "./features/importar_banco/pages/ImportarBancoPage";
 import { preloadAllPages } from "./utils/preloadPages";
 
 const CHAVE_ROTA_SAFA = "safa_rota_ativa";
@@ -354,6 +355,16 @@ const AppContent: React.FC = () => {
               </section>
             ))}
 
+          {rotaAtiva === "config_importar_banco" &&
+            (podeAcessarConfig ? (
+              <ImportarBancoPage />
+            ) : (
+              <section>
+                <h1>Acesso negado</h1>
+                <p>Seu perfil não tem permissão para acessar esta tela.</p>
+              </section>
+            ))}
+
           {rotaAtiva === "config_master_mapa" &&
             (ehMaster ? (
               <MasterMapaPage />
@@ -372,6 +383,7 @@ const AppContent: React.FC = () => {
             rotaAtiva !== "gestao_car_automatico" &&
             rotaAtiva !== "config_usuarios" &&
             rotaAtiva !== "config_auditoria" &&
+            rotaAtiva !== "config_importar_banco" &&
             rotaAtiva !== "config_master_mapa" && (
               <section>
                 <h1>{infoRota.titulo}</h1>

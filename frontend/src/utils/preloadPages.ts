@@ -16,6 +16,7 @@ const PAGE_LOADERS: LoaderFn[] = [
   () => import("../features/boi_na_linha/pages/BoiNaLinhaPage"),
   () => import("../features/protocolo_primi/pages/ProtocoloPrimiPage"),
   () => import("../features/master_mapa/pages/MasterMapaPage"),
+  () => import("../features/importar_banco/pages/ImportarBancoPage"),
 ];
 
 export async function preloadAllPages(): Promise<void> {

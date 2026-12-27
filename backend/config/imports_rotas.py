@@ -12,6 +12,7 @@ from backend.routes.boi_na_linha.routes import boi_na_linha_bp
 from backend.routes.protocolo_primi.routes import protocolo_primi_bp
 from backend.routes.car_automatico.routes import car_automatico_bp
 from backend.routes.mapa_modulos import mapa_modulos_bp
+from backend.routes.importar_banco.routes import importar_banco_bp
 
 ############################################
 # --- Registro dos módulos na API ---
@@ -32,3 +33,5 @@ def registrar_rotas(app: Flask) -> None:
     app.register_blueprint(boi_na_linha_bp, url_prefix="/api/boi-na-linha")
     app.register_blueprint(protocolo_primi_bp, url_prefix="/api/protocolo-primi")
     app.register_blueprint(car_automatico_bp, url_prefix="/api/car-automatico")
+
+    app.register_blueprint(importar_banco_bp, url_prefix="/api/importar-banco")

@@ -60,6 +60,10 @@ def criar_indices(cursor: sqlite3.Cursor | None = None) -> None:
             "pesquisas_trabalho_escravo",
             "user_id, modulo, cnpjcpf",
         ),
+
+        # CONTROLE BASE GPKG
+        ("idx_controle_base_gpkg_ativo", "controle_base_gpkg", "ativo"),
+        ("idx_controle_base_gpkg_origem", "controle_base_gpkg", "origem"),
     ]
 
     def _aplicar(cur: sqlite3.Cursor) -> None:

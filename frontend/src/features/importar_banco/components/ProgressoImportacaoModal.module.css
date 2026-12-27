@@ -1,0 +1,431 @@
+/* frontend/src/features/importar_banco/components/ProgressoImportacaoModal.module.css */
+
+.conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+}
+
+.resumoLinha {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.blocoPercentual {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.percentual {
+  font-size: 1.45rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+
+.seloAoVivo,
+.seloParado {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.seloAoVivo {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, var(--superficie-card));
+}
+
+.seloParado {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 14%, var(--superficie-card));
+}
+
+.tempo {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--texto-secundario);
+  text-align: right;
+}
+
+.trilha,
+.trilhaItem {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--superficie-sutil);
+  overflow: hidden;
+}
+
+.trilhaItem {
+  height: 6px;
+}
+
+.barra,
+.barraItem {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: var(--primary);
+  transition: transform var(--transicao-padrao);
+}
+
+.painelAoVivo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 0 0 auto;
+  min-height: 168px;
+  padding: 12px;
+  border-radius: var(--raio-item);
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--borda-suave));
+  background: color-mix(in srgb, var(--primary) 7%, var(--superficie-card));
+}
+
+.cabecalhoAoVivo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rotuloAoVivo,
+.indiceAoVivo {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+
+.gradeContexto {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.campoContexto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rotuloCampo {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+
+.valorCampo {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+}
+
+.blocoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.linhaItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--texto-secundario);
+}
+
+.linhaItem strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+
+.detalhe {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--texto-principal);
+}
+
+.contagem {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-secundario);
+}
+
+.gradeInferior {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.listaItens,
+.listaEtapas,
+.listaEventos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.listaItens {
+  max-height: 148px;
+  flex: 0 0 auto;
+}
+
+.listaEtapas,
+.listaEventos {
+  height: 100%;
+}
+
+.eventoVazio {
+  padding: 10px 4px;
+  font-size: 0.8rem;
+  color: var(--texto-secundario);
+}
+
+.rolagemEtapas {
+  composes: rolagemFinaLista from "../../../styles/scroll.module.css";
+}
+
+.itemTabela {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: var(--raio-item);
+  border: 1px solid var(--borda-suave);
+  background: var(--superficie-card);
+}
+
+.itemFeito {
+  background: color-mix(in srgb, var(--primary) 8%, var(--superficie-card));
+}
+
+.itemAtual {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--borda-suave));
+  background: color-mix(in srgb, var(--primary) 12%, var(--superficie-card));
+}
+
+.itemPendente {
+  color: var(--texto-secundario);
+}
+
+.itemTopo,
+.linhaItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.itemNome,
+.itemColuna,
+.itemMeta,
+.textoEvento {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemNome {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+}
+
+.itemPercentual {
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+
+.itemColuna,
+.itemMeta {
+  font-size: 0.74rem;
+  color: var(--texto-secundario);
+}
+
+
+.etapa {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--raio-item);
+  border: 1px solid var(--borda-suave);
+  background: var(--superficie-card);
+}
+
+.etapaFeita {
+  background: color-mix(in srgb, var(--primary) 8%, var(--superficie-card));
+}
+
+.etapaAtual {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--borda-suave));
+  background: color-mix(in srgb, var(--primary) 12%, var(--superficie-card));
+}
+
+.etapaPendente {
+  color: var(--texto-secundario);
+}
+
+.marcaEtapa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--primary);
+}
+
+.etapaPendente .marcaEtapa {
+  color: var(--texto-secundario);
+}
+
+.pontoPendente {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--borda-suave);
+}
+
+.rotuloEtapa {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--texto-principal);
+}
+
+.etapaPendente .rotuloEtapa {
+  color: var(--texto-secundario);
+  font-weight: 500;
+}
+
+.estadoEtapa {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--texto-secundario);
+  white-space: nowrap;
+}
+
+.etapaAtual .estadoEtapa,
+.etapaFeita .estadoEtapa {
+  color: var(--primary);
+}
+
+.etapaAtual .marcaEtapa {
+  animation: girarEtapa 0.9s linear infinite;
+}
+
+.evento {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 8px;
+  padding: 4px 2px;
+}
+
+.horaEvento {
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-secundario);
+}
+
+.textoEvento {
+  font-size: 0.76rem;
+  color: var(--texto-principal);
+}
+
+@keyframes girarEtapa {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1024px) {
+  .gradeContexto {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gradeInferior {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .gradeContexto,
+  .gradeInferior {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .resumoLinha,
+  .blocoPercentual {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .tempo {
+    text-align: left;
+  }
+
+  .gradeContexto,
+  .gradeInferior {
+    grid-template-columns: 1fr;
+  }
+
+  .etapa {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+
+  .estadoEtapa {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra,
+  .barraItem {
+    transition: none;
+  }
+
+  .etapaAtual .marcaEtapa {
+    animation: none;
+  }
+}

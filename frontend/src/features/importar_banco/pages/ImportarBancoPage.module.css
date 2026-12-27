@@ -1,0 +1,235 @@
+/* frontend/src/features/importar_banco/pages/ImportarBancoPage.module.css */
+
+/* ---------- Base da tela ---------- */
+.telaShell { composes: telaShell from "../../../styles/tela-consulta.module.css"; }
+.conteudoPrincipal { composes: conteudoPrincipal from "../../../styles/tela-consulta.module.css"; }
+.blocoBase { composes: blocoBase from "../../../styles/tela-consulta.module.css"; }
+.blocoResultadoTabela { composes: blocoResultadoTabela from "../../../styles/tela-consulta.module.css"; }
+.estadoGuia { composes: estadoGuia from "../../../styles/tela-consulta.module.css"; }
+.barraAcoesTela { composes: barraAcoesTela from "../../../styles/tela-consulta.module.css"; }
+.botoesAcao { composes: botoesAcao from "../../../styles/tela-consulta.module.css"; }
+.dicaBarraPilula { composes: dicaBarraPilula from "../../../styles/tela-consulta.module.css"; }
+.rotuloCompleto { composes: rotuloCompleto from "../../../styles/tela-consulta.module.css"; }
+.rotuloCurto { composes: rotuloCurto from "../../../styles/tela-consulta.module.css"; }
+
+/* ---------- Tabela ---------- */
+.tabelaWrap { composes: tabelaWrap from "../../../styles/tabela-dados.module.css"; }
+.tabelaAtualizando { composes: atualizando from "../../../styles/tabela-dados.module.css"; }
+.tabela { composes: tabela from "../../../styles/tabela-dados.module.css"; }
+.colActions { composes: colActions from "../../../styles/tabela-dados.module.css"; }
+.linhaInativa { composes: linhaInativa from "../../../styles/tabela-dados.module.css"; }
+.mono { composes: mono from "../../../styles/tabela-dados.module.css"; }
+.textoTruncado { composes: textoTruncado from "../../../styles/tabela-dados.module.css"; }
+.textoTruncadoLargo { composes: textoTruncadoLargo from "../../../styles/tabela-dados.module.css"; }
+
+/* ---------- Badges ---------- */
+.badge { composes: badge from "../../../styles/badge.module.css"; }
+.badgeComPonto { composes: comPonto from "../../../styles/badge.module.css"; }
+.badgeAtivo { composes: tomPrimario from "../../../styles/badge.module.css"; }
+.badgeHistorico { composes: tomNeutro from "../../../styles/badge.module.css"; }
+.badgeErro { composes: tomPerigo from "../../../styles/badge.module.css"; }
+.badgeOrigem { composes: tomForte from "../../../styles/badge.module.css"; }
+
+.badgeAviso {
+  --tom: var(--warning);
+}
+
+/* ---------- Painel superior (status + upload) ---------- */
+.painelTopo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cardsStatusGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.statusCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--raio-item);
+  border: 1px solid var(--borda-suave);
+  background: var(--superficie-sutil);
+}
+
+.statusCardInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.statusIcone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--raio-item);
+  background: color-mix(in srgb, var(--primary) 12%, var(--superficie-card));
+  color: var(--primary);
+}
+
+.statusTextos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.statusRotulo {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.statusValor {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statusSub {
+  font-size: 0.76rem;
+  color: var(--texto-secundario);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Área de upload ---------- */
+.uploadBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--raio-item);
+  border: 1px dashed var(--border-strong);
+  background: var(--superficie-card);
+  transition: border-color var(--transicao-padrao), background var(--transicao-padrao);
+}
+
+.uploadBarComArquivo {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border-color));
+  background: color-mix(in srgb, var(--primary) 5%, var(--superficie-card));
+}
+
+.uploadInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.uploadTextoWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.uploadTitulo {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uploadSub {
+  font-size: 0.77rem;
+  color: var(--texto-secundario);
+}
+
+.uploadAcoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.inputArquivoOculto {
+  display: none;
+}
+
+/* ---------- Filtros do histórico ---------- */
+.filtersRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.fieldGroup {
+  flex: 0 1 190px;
+  min-width: 160px;
+}
+
+.grow {
+  flex: 1 1 260px;
+  min-width: 240px;
+}
+
+@media (max-width: 1024px) {
+  .filtersRow {
+    display: grid;
+    grid-template-columns: 180px 1fr auto;
+    align-items: end;
+    gap: 8px;
+  }
+
+  .fieldGroup,
+  .grow {
+    flex: none;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .uploadBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .uploadAcoes {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .filtersRow {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cardsStatusGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .statusCard {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uploadBar {
+    transition: none;
+  }
+}
