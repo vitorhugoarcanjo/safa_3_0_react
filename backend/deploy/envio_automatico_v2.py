@@ -11,7 +11,8 @@ from pathlib import Path
 import sys
 import time
 
-RAIZ = Path(__file__).resolve().parent.parent
+# backend/deploy/<arquivo> → sobe até a raiz do projeto (safapf_3).
+RAIZ = Path(__file__).resolve().parents[2]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 os.chdir(RAIZ)
