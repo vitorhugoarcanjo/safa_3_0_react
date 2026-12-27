@@ -23,12 +23,18 @@ import styles from "./Sidebar.module.css";
 
 // O lucide-react não tem ícone de boi (o "Beef" é um bife), então este é
 // desenhado aqui, no mesmo estilo de linha dos outros.
-const IconeBoi: React.FC<LucideProps> = ({ strokeWidth = 2 }) => (
+export const IconeBoi: React.FC<LucideProps> = ({
+  size = 24,
+  strokeWidth = 2,
+  color = "currentColor",
+}) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
     viewBox="0 0 24 24"
     fill="none"
-    stroke="currentColor"
+    stroke={color}
     strokeWidth={strokeWidth}
     strokeLinecap="round"
     strokeLinejoin="round"

@@ -6,6 +6,11 @@
 import React, { useCallback, useEffect, useState } from "react";
 
 import { AppHeader } from "./components/layout/AppHeader";
+import {
+  ABA_LOGIN,
+  ABA_SISTEMA,
+  ABAS_NAVEGADOR,
+} from "./config/abasNavegador";
 import { SISTEMA_CONFIG } from "./config/settings";
 import {
   ITENS_MENU_SAFA,
@@ -35,6 +40,7 @@ import { ProtocoloPrimiPage } from "./features/protocolo_primi/pages/ProtocoloPr
 import { UsuariosPage } from "./features/usuarios/pages/UsuariosPage";
 import { MasterMapaPage } from "./features/master_mapa/pages/MasterMapaPage";
 import { ImportarBancoPage } from "./features/importar_banco/pages/ImportarBancoPage";
+import { aplicarAbaNavegador } from "./utils/abaNavegador";
 import { preloadAllPages } from "./utils/preloadPages";
 
 const CHAVE_ROTA_SAFA = "safa_rota_ativa";
@@ -175,6 +181,21 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     preloadAllPages();
   }, []);
+
+  useEffect(() => {
+    if (isCheckingSession && !bootstrapped) {
+      aplicarAbaNavegador(ABA_SISTEMA.titulo, ABA_SISTEMA.icone);
+      return;
+    }
+
+    if (!isAuthenticated) {
+      aplicarAbaNavegador(ABA_LOGIN.titulo, ABA_LOGIN.icone);
+      return;
+    }
+
+    const aba = ABAS_NAVEGADOR[rotaAtiva] || ABAS_NAVEGADOR.inicio;
+    aplicarAbaNavegador(aba.titulo, aba.icone);
+  }, [bootstrapped, isAuthenticated, isCheckingSession, rotaAtiva]);
 
   useEffect(() => {
     setMenuExpandido(false);
