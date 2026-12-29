@@ -1,6 +1,7 @@
 // frontend/src/features/car_automatico/pages/CarAutomaticoPage.tsx
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Ban,
   History,
   Pencil,
   RotateCcw,
@@ -386,7 +387,9 @@ export const CarAutomaticoPage: React.FC<CarAutomaticoPageProps> = ({
                               {
                                 chave: "alternar",
                                 rotulo: isAtivo ? "Inativar CAR" : "Reativar CAR",
-                                icone: (
+                                icone: isAtivo ? (
+                                  <Ban size={14} strokeWidth={1.75} />
+                                ) : (
                                   <RotateCcw size={14} strokeWidth={1.75} />
                                 ),
                                 disabled: ocupado,

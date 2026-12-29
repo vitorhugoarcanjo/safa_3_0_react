@@ -18,6 +18,7 @@ from backend.config.criar_indices import criar_indices
 from backend.config.imports_rotas import registrar_rotas
 from backend.config.imports_tabelas import criar_tabelas
 from backend.config.settings import Config, settings
+from backend.routes.auth.presenca import registrar_before_request_presenca
 from backend.utils.database.db_gpkg import close_gpkg_db
 from backend.utils.database.db_validacion import close_db
 from backend.utils.responses import api_erro, api_ok
@@ -97,6 +98,7 @@ def create_app(config_class=Config) -> Flask:
 
     # Registra todos os módulos/blueprints da API (/api/auth, etc.)
     registrar_rotas(flask_app)
+    registrar_before_request_presenca(flask_app)
 
     ############################################
     # --- Endpoints base de saúde e metadados ---

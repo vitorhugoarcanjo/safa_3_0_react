@@ -21,12 +21,14 @@ export async function listarUsuarios(params?: {
   busca?: string;
   carAuto?: string;
   status?: string;
+  presenca?: string;
 }): Promise<ListarUsuariosResponse> {
   const search = new URLSearchParams();
   if (params?.tipo) search.set("tipo", params.tipo);
   if (params?.busca) search.set("busca", params.busca);
   if (params?.carAuto) search.set("car_auto", params.carAuto);
   if (params?.status) search.set("status", params.status);
+  if (params?.presenca) search.set("presenca", params.presenca);
 
   const query = search.toString() ? `/?${search.toString()}` : "/";
   const res = await fetch(`${BASE_URL}${query}`, {

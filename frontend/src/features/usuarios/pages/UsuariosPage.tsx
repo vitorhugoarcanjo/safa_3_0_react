@@ -1,6 +1,6 @@
 // frontend/src/features/usuarios/pages/UsuariosPage.tsx
 import React, { useEffect, useState } from "react";
-import { History, Lock, Pencil, RotateCcw, UserX } from "lucide-react";
+import { Ban, History, Lock, Pencil, RotateCcw } from "lucide-react";
 import { AcoesLinha } from "../../../components/ui/acoes-linha/AcoesLinha";
 import { Button } from "../../../components/ui/button/Button";
 import { Input } from "../../../components/ui/input/Input";
@@ -13,6 +13,17 @@ import { UsuarioFormModal } from "../components/UsuarioFormModal";
 import { useUsuarios } from "../hooks";
 import type { Usuario } from "../types";
 import styles from "./UsuariosPage.module.css";
+
+function tituloUltimoAcesso(usuario: Usuario): string {
+  const partes: string[] = [];
+  if (usuario.ultimo_acesso) {
+    partes.push(`Último acesso: ${usuario.ultimo_acesso}`);
+  }
+  if (usuario.ultimo_login) {
+    partes.push(`Último login: ${usuario.ultimo_login}`);
+  }
+  return partes.join(" · ") || "Nunca acessou";
+}
 
 interface UsuariosPageProps {
   usuarioLogadoTipo?: string;
@@ -38,7 +49,11 @@ export const UsuariosPage: React.FC<UsuariosPageProps> = ({
     alterarFiltroCarAuto,
     filtroStatus,
     alterarFiltroStatus,
+    filtroPresenca,
+    alterarFiltroPresenca,
+    totalOnline,
     limparFiltros,
+    atualizarAgora,
     carregandoInicial,
     atualizandoLista,
     salvando,
@@ -220,6 +235,20 @@ export const UsuariosPage: React.FC<UsuariosPageProps> = ({
               <option value="todos">Todos</option>
             </Select>
 
+            <Select
+              id="filtro-presenca"
+              label="Presença"
+              size="sm"
+              groupClassName={styles.fieldGroup}
+              value={filtroPresenca}
+              disabled={ocupado}
+              onChange={(e) => alterarFiltroPresenca(e.target.value)}
+            >
+              <option value="">Todos</option>
+              <option value="online">Online agora</option>
+              <option value="offline">Offline</option>
+            </Select>
+
             <Input
               id="busca-usuario"
               name="usuarios_busca"
@@ -257,6 +286,8 @@ export const UsuariosPage: React.FC<UsuariosPageProps> = ({
                     <th>Nome</th>
                     <th>Perfil</th>
                     <th>Situação</th>
+                    <th>Presença</th>
+                    <th>Último acesso</th>
                     <th>E-mail</th>
                     <th>Telefone</th>
                     <th>CAR Auto</th>
@@ -299,6 +330,25 @@ export const UsuariosPage: React.FC<UsuariosPageProps> = ({
                             }`}
                           >
                             {u.ativo ? "Ativo" : "Inativo"}
+                          </span>
+                        </td>
+                        <td>
+                          <span
+                            className={`${styles.badge} ${styles.badgeComPonto} ${
+                              u.esta_online
+                                ? styles.badgeOnline
+                                : styles.badgeOffline
+                            }`}
+                          >
+                            {u.esta_online ? "Online" : "Offline"}
+                          </span>
+                        </td>
+                        <td>
+                          <span
+                            className={styles.textoTruncado}
+                            title={tituloUltimoAcesso(u)}
+                          >
+                            {u.tempo_offline_texto || "Nunca acessou"}
                           </span>
                         </td>
                         <td>
@@ -360,7 +410,7 @@ export const UsuariosPage: React.FC<UsuariosPageProps> = ({
                                       chave: "inativar",
                                       rotulo: "Inativar usuário",
                                       icone: (
-                                        <UserX size={14} strokeWidth={1.75} />
+                                        <Ban size={14} strokeWidth={1.75} />
                                       ),
                                       perigo: true,
                                       disabled: ocupado,
@@ -416,6 +466,16 @@ export const UsuariosPage: React.FC<UsuariosPageProps> = ({
             type="button"
             variant="secondary"
             size="sm"
+            onClick={atualizarAgora}
+            disabled={ocupado}
+          >
+            <span className={styles.rotuloCompleto}>Atualizar</span>
+            <span className={styles.rotuloCurto}>Atualizar</span>
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
             onClick={limparFiltros}
             disabled={ocupado || atualizandoLista}
           >
@@ -435,9 +495,9 @@ export const UsuariosPage: React.FC<UsuariosPageProps> = ({
         </div>
         <span
           className={styles.dicaBarraPilula}
-          title="Inativar bloqueia o acesso sem apagar histórico do usuário"
+          title="Presença considera atividade nos últimos 3 minutos. Inativar bloqueia o acesso sem apagar histórico do usuário"
         >
-          {usuarios.length}{" "}
+          {totalOnline} online · {usuarios.length}{" "}
           {usuarios.length === 1 ? "usuário exibido" : "usuários exibidos"}
         </span>
       </footer>

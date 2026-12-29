@@ -15,6 +15,7 @@ from .permissions import (
 from .queries import (
     atualizar_usuario_query,
     buscar_usuario_por_id,
+    contar_usuarios_online_query,
     inativar_usuario_query,
     existe_login_ou_nome,
     inserir_usuario_query,
@@ -23,6 +24,7 @@ from .queries import (
 )
 from .validators import (
     normalizar_acesso_car,
+    normalizar_filtro_presenca,
     validar_criacao_usuario,
     validar_edicao_usuario,
 )
@@ -137,9 +139,12 @@ def listar_usuarios_service(
     busca: str = "",
     car_auto: str = "",
     status: str = "ativo",
+    presenca: str = "",
 ) -> tuple[dict[str, Any], int]:
     if not can_edit(actor):
         return {"ok": False, "error": "Acesso negado: permissão insuficiente."}, 403
+
+    presenca_limpa = normalizar_filtro_presenca(presenca)
 
     try:
         rows = listar_usuarios_query(
@@ -148,11 +153,21 @@ def listar_usuarios_service(
             busca=busca,
             car_auto=car_auto,
             status=status,
+            presenca=presenca_limpa,
         )
         usuarios = [formatar_usuario(r) for r in rows]
+        total_online = contar_usuarios_online_query(
+            actor_role=str(actor.get("tipo")),
+            filtro_tipo=filtro_tipo,
+            busca=busca,
+            car_auto=car_auto,
+            status=status,
+            presenca=presenca_limpa,
+        )
         return {
             "ok": True,
             "usuarios": usuarios,
+            "total_online": total_online,
             "pode_criar": can_edit(actor),
             "pode_excluir": can_delete_target(actor),
             "pode_alterar_tipo": is_master(actor),

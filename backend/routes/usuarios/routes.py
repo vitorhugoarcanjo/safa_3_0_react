@@ -26,6 +26,7 @@ def listar():
     busca = request.args.get("busca", "")
     car_auto = request.args.get("car_auto", "")
     status_filtro = request.args.get("status", "ativo")
+    presenca_filtro = request.args.get("presenca", "")
 
     payload, status = listar_usuarios_service(
         actor,
@@ -33,6 +34,7 @@ def listar():
         busca=busca,
         car_auto=car_auto,
         status=status_filtro,
+        presenca=presenca_filtro,
     )
     return jsonify(payload), status
 

@@ -77,6 +77,12 @@ def criar_indices(cursor: sqlite3.Cursor | None = None) -> None:
         ("idx_usuarios_tipo", "usuarios", "tipo", False),
         ("idx_usuarios_ativo", "usuarios", "ativo", False),
         ("idx_usuarios_email", "usuarios", "email", False),
+        (
+            "idx_usuarios_online_acesso",
+            "usuarios",
+            "esta_online, ultimo_acesso",
+            False,
+        ),
         # PESQUISAS DE CÁLCULOS DE DISTÂNCIA
         (
             "idx_pesquisas_dist_user_id",

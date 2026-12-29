@@ -3,7 +3,16 @@ import re
 from typing import Any, Mapping
 
 TIPOS_VALIDOS = ("master", "gerente", "usuario")
+PRESENCA_VALIDA = ("online", "offline")
 EMAIL_REGEX = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+
+
+def normalizar_filtro_presenca(valor: Any) -> str:
+    """Aceita online, offline ou vazio; qualquer outro valor vira filtro aberto."""
+    texto = str(valor or "").strip().lower()
+    if texto in PRESENCA_VALIDA:
+        return texto
+    return ""
 
 
 def normalizar_acesso_car(valor: Any) -> int:

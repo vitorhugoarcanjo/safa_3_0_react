@@ -1,4 +1,4 @@
-// frontend\src\features\usuarios\hooks.ts
+// frontend/src/features/usuarios/hooks.ts
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   criarUsuario,
@@ -10,6 +10,7 @@ import {
 import type {
   CriarUsuarioPayload,
   EditarUsuarioPayload,
+  FiltroPresenca,
   Usuario,
 } from "./types";
 
@@ -18,9 +19,19 @@ export interface FiltrosUsuarios {
   busca: string;
   carAuto: string;
   status: string;
+  presenca: FiltroPresenca;
 }
 
 const DEBOUNCE_BUSCA_MS = 320;
+const AUTO_REFRESH_MS = 30_000;
+
+const FILTROS_PADRAO: FiltrosUsuarios = {
+  tipo: "",
+  busca: "",
+  carAuto: "",
+  status: "ativo",
+  presenca: "",
+};
 
 export function useUsuarios() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
@@ -28,6 +39,8 @@ export function useUsuarios() {
   const [busca, setBusca] = useState<string>("");
   const [filtroCarAuto, setFiltroCarAuto] = useState<string>("");
   const [filtroStatus, setFiltroStatus] = useState<string>("ativo");
+  const [filtroPresenca, setFiltroPresenca] = useState<FiltroPresenca>("");
+  const [totalOnline, setTotalOnline] = useState<number>(0);
 
   const [carregandoInicial, setCarregandoInicial] = useState<boolean>(true);
   const [atualizandoLista, setAtualizandoLista] = useState<boolean>(false);
@@ -43,26 +56,25 @@ export function useUsuarios() {
   const inicialConcluidaRef = useRef<boolean>(false);
   const debounceBuscaRef = useRef<number | null>(null);
   const ultimaBuscaConsultadaRef = useRef<string>("");
+  const salvandoRef = useRef<boolean>(false);
 
-  const filtrosAtuaisRef = useRef<FiltrosUsuarios>({
-    tipo: "",
-    busca: "",
-    carAuto: "",
-    status: "ativo",
-  });
+  const filtrosAtuaisRef = useRef<FiltrosUsuarios>(FILTROS_PADRAO);
 
   filtrosAtuaisRef.current = {
     tipo: filtroTipo,
     busca,
     carAuto: filtroCarAuto,
     status: filtroStatus,
+    presenca: filtroPresenca,
   };
+  salvandoRef.current = salvando;
 
   const executarConsulta = useCallback(
     async (
       filtros: FiltrosUsuarios,
       primeiraCarga = false,
-      forcarBusca = false
+      forcarBusca = false,
+      silencioso = false
     ) => {
       const buscaNormalizada = filtros.busca.trim();
 
@@ -72,7 +84,8 @@ export function useUsuarios() {
         buscaNormalizada === ultimaBuscaConsultadaRef.current &&
         filtros.tipo === filtrosAtuaisRef.current.tipo &&
         filtros.carAuto === filtrosAtuaisRef.current.carAuto &&
-        filtros.status === filtrosAtuaisRef.current.status
+        filtros.status === filtrosAtuaisRef.current.status &&
+        filtros.presenca === filtrosAtuaisRef.current.presenca
       ) {
         return;
       }
@@ -84,7 +97,9 @@ export function useUsuarios() {
       } else {
         setAtualizandoLista(true);
       }
-      setErro(null);
+      if (!silencioso) {
+        setErro(null);
+      }
 
       try {
         const res = await listarUsuarios({
@@ -92,17 +107,27 @@ export function useUsuarios() {
           busca: buscaNormalizada,
           carAuto: filtros.carAuto,
           status: filtros.status,
+          presenca: filtros.presenca,
         });
 
         if (seq !== requestSeqRef.current) return;
 
         if (!res.ok) {
-          setErro(res.error || "Não foi possível carregar os usuários.");
-          setUsuarios([]);
+          if (!silencioso) {
+            setErro(res.error || "Não foi possível carregar os usuários.");
+            setUsuarios([]);
+            setTotalOnline(0);
+          }
           return;
         }
 
-        setUsuarios(Array.isArray(res.usuarios) ? res.usuarios : []);
+        const lista = Array.isArray(res.usuarios) ? res.usuarios : [];
+        setUsuarios(lista);
+        setTotalOnline(
+          typeof res.total_online === "number"
+            ? res.total_online
+            : lista.filter((item) => item.esta_online).length
+        );
         setPodeCriar(Boolean(res.pode_criar));
         setPodeExcluir(Boolean(res.pode_excluir));
         setPodeAlterarTipo(Boolean(res.pode_alterar_tipo));
@@ -120,15 +145,28 @@ export function useUsuarios() {
 
   useEffect(() => {
     if (inicialConcluidaRef.current) return;
-    void executarConsulta(
-      { tipo: "", busca: "", carAuto: "", status: "ativo" },
-      true,
-      true
-    );
+    void executarConsulta(FILTROS_PADRAO, true, true);
     return () => {
       if (debounceBuscaRef.current) {
         window.clearTimeout(debounceBuscaRef.current);
       }
+    };
+  }, [executarConsulta]);
+
+  useEffect(() => {
+    const atualizarSeVisivel = () => {
+      if (!inicialConcluidaRef.current) return;
+      if (document.visibilityState !== "visible") return;
+      if (salvandoRef.current) return;
+      void executarConsulta(filtrosAtuaisRef.current, false, true, true);
+    };
+
+    const timer = window.setInterval(atualizarSeVisivel, AUTO_REFRESH_MS);
+    document.addEventListener("visibilitychange", atualizarSeVisivel);
+
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", atualizarSeVisivel);
     };
   }, [executarConsulta]);
 
@@ -161,6 +199,22 @@ export function useUsuarios() {
       setFiltroStatus(novoStatus);
       void executarConsulta(
         { ...filtrosAtuaisRef.current, status: novoStatus },
+        false,
+        true
+      );
+    },
+    [executarConsulta]
+  );
+
+  const alterarFiltroPresenca = useCallback(
+    (novaPresenca: string) => {
+      const valor: FiltroPresenca =
+        novaPresenca === "online" || novaPresenca === "offline"
+          ? novaPresenca
+          : "";
+      setFiltroPresenca(valor);
+      void executarConsulta(
+        { ...filtrosAtuaisRef.current, presenca: valor },
         false,
         true
       );
@@ -224,6 +278,10 @@ export function useUsuarios() {
     [executarConsulta]
   );
 
+  const atualizarAgora = useCallback(() => {
+    void executarConsulta(filtrosAtuaisRef.current, false, true);
+  }, [executarConsulta]);
+
   const limparFiltros = useCallback(() => {
     if (debounceBuscaRef.current) {
       window.clearTimeout(debounceBuscaRef.current);
@@ -233,11 +291,8 @@ export function useUsuarios() {
     setBusca("");
     setFiltroCarAuto("");
     setFiltroStatus("ativo");
-    void executarConsulta(
-      { tipo: "", busca: "", carAuto: "", status: "ativo" },
-      false,
-      true
-    );
+    setFiltroPresenca("");
+    void executarConsulta(FILTROS_PADRAO, false, true);
   }, [executarConsulta]);
 
   const limparMensagens = useCallback(() => {
@@ -335,6 +390,9 @@ export function useUsuarios() {
     filtroStatus,
     setFiltroStatus,
     alterarFiltroStatus,
+    filtroPresenca,
+    alterarFiltroPresenca,
+    totalOnline,
     limparFiltros,
     carregando: carregandoInicial,
     carregandoInicial,
@@ -347,6 +405,7 @@ export function useUsuarios() {
     podeExcluir,
     podeAlterarTipo,
     carregar,
+    atualizarAgora,
     salvarNovo,
     salvarEdicao,
     remover,

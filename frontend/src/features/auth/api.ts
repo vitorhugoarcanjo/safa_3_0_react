@@ -28,3 +28,10 @@ export async function consultarSessao(): Promise<
   >("/api/auth/sessao");
   return data;
 }
+
+export async function solicitarHeartbeat(): Promise<RespostaApi<{ ok: boolean }>> {
+  const { data } = await api.post<RespostaApi<{ ok: boolean }>>(
+    "/api/auth/heartbeat"
+  );
+  return data;
+}

@@ -221,10 +221,10 @@ const AppContent: React.FC = () => {
   }, []);
 
   const handleLogout = async () => {
+    await logout();
     limparRotaSalva();
     setRotaAtiva("inicio");
     setMenuExpandido(false);
-    await logout();
     toastInfo("Saiu do sistema.");
   };
 
