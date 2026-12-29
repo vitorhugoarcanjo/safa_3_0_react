@@ -4,7 +4,7 @@
 
 // frontend/src/components/layout/AppHeader.tsx
 import React from "react";
-import { SISTEMA_CONFIG } from "../../config/settings";
+import { useSistema } from "../../contexts/SistemaContext";
 import styles from "./AppHeader.module.css";
 
 export interface AppHeaderProps {
@@ -19,14 +19,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   titulo,
   descricao,
   perfil,
-  versao = SISTEMA_CONFIG.versaoFormatada,
+  versao,
   menuExpandido = false,
 }) => {
+  const sistema = useSistema();
+  const versaoExibida = versao ?? sistema.versaoFormatada;
   const headerClassName = menuExpandido
     ? `${styles["app-header"]} ${styles["app-header--expanded"]}`
     : styles["app-header"];
 
-  const metaTexto = [perfil, versao].filter(Boolean).join(" · ");
+  const metaTexto = [perfil, versaoExibida].filter(Boolean).join(" · ");
 
   return (
     <header className={headerClassName} role="banner">

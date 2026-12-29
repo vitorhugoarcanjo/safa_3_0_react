@@ -18,7 +18,7 @@ import {
   type LucideIcon,
   type LucideProps,
 } from "lucide-react";
-import { SISTEMA_CONFIG } from "../../config/settings";
+import { useSistema } from "../../contexts/SistemaContext";
 import styles from "./Sidebar.module.css";
 
 // O lucide-react não tem ícone de boi (o "Beef" é um bife), então este é
@@ -185,8 +185,8 @@ const ehFocoDeTeclado = (alvo: EventTarget): boolean => {
 };
 
 export const Sidebar: React.FC<SidebarProps> = ({
-  tituloSistema = SISTEMA_CONFIG.tituloComVersao,
-  subtituloSistema = SISTEMA_CONFIG.subtitulo,
+  tituloSistema,
+  subtituloSistema,
   itensMenu = ITENS_MENU_SAFA,
   subItensConfig = SUBITENS_CONFIG_SAFA,
   rotaAtiva = "inicio",
@@ -195,6 +195,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onLogout = () => {},
   children,
 }) => {
+  const sistema = useSistema();
+  const tituloExibido = tituloSistema ?? sistema.tituloComVersao;
+  const subtituloExibido = subtituloSistema ?? sistema.subtitulo;
   const [hoverSidebar, setHoverSidebar] = useState(false);
   const [mobileAberta, setMobileAberta] = useState(false);
   const [submenuConfigAberto, setSubmenuConfigAberto] = useState(
@@ -350,7 +353,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <span className={styles.brandBadge}>
             <TreePine aria-hidden="true" strokeWidth={1.75} />
           </span>
-          <span>{tituloSistema}</span>
+          <span>{tituloExibido}</span>
         </div>
         <button
           type="button"
@@ -405,8 +408,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <TreePine aria-hidden="true" strokeWidth={1.75} />
           </span>
           <span className={styles.brandText}>
-            <span className={styles.brandTitle}>{tituloSistema}</span>
-            <span className={styles.brandSub}>{subtituloSistema}</span>
+            <span className={styles.brandTitle}>{tituloExibido}</span>
+            <span className={styles.brandSub}>{subtituloExibido}</span>
           </span>
         </button>
 

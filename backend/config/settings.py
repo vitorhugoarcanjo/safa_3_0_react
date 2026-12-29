@@ -43,13 +43,14 @@ def _resolver_caminho_backend(valor: str | None, padrao_relativo: str) -> str:
 class Config:
     """Configuração base da aplicação."""
 
-    # --- Identidade e versão (fonte única no backend) ---
+    # --- Identidade e versão (fonte única; o front lê /api/health) ---
     TITULO_SISTEMA = os.getenv("TITULO_SISTEMA", "SAFA")
     SUBTITULO_SISTEMA = os.getenv(
         "SUBTITULO_SISTEMA",
         "Sistema de Análise Florestal e Ambiental",
     )
-    VERSAO_SISTEMA = os.getenv("VERSAO_SISTEMA", "3.0.0")
+    # Troque só este valor (ou VERSAO_SISTEMA no .env) para atualizar as telas.
+    VERSAO_SISTEMA = os.getenv("VERSAO_SISTEMA", "3.0.1")
 
     # --- Ambiente e chave criptográfica ---
     ENV = os.getenv("FLASK_ENV", "development").strip()

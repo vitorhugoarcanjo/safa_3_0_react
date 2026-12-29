@@ -11,7 +11,6 @@ import {
   ABA_SISTEMA,
   ABAS_NAVEGADOR,
 } from "./config/abasNavegador";
-import { SISTEMA_CONFIG } from "./config/settings";
 import {
   ITENS_MENU_SAFA,
   SUBITENS_CONFIG_SAFA,
@@ -20,6 +19,7 @@ import {
 } from "./components/layout/Sidebar";
 import { LoadingModal } from "./components/ui/loading/LoadingModal";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { SistemaProvider, useSistema } from "./contexts/SistemaContext";
 import { ToastProvider, useToastContext } from "./contexts/ToastContext";
 import { LoginPage } from "./features/auth/pages/LoginPage";
 import { AuditoriaPage } from "./features/auditoria/pages/AuditoriaPage";
@@ -170,6 +170,7 @@ const AppContent: React.FC = () => {
   const { isAuthenticated, isCheckingSession, bootstrapped, user, logout } =
     useAuth();
   const { toastInfo } = useToastContext();
+  const sistema = useSistema();
   const [pedidoInicialUrl] = useState(() => lerPedidoReconsultaDaUrl());
   const [rotaAtiva, setRotaAtiva] = useState<AbaSistema>(() =>
     pedidoInicialUrl ? pedidoInicialUrl.modulo : lerRotaSalva()
@@ -228,7 +229,7 @@ const AppContent: React.FC = () => {
     toastInfo("Saiu do sistema.");
   };
 
-  if (isCheckingSession && !bootstrapped) {
+  if ((isCheckingSession && !bootstrapped) || sistema.carregando) {
     return (
       <LoadingModal
         isOpen={true}
@@ -260,8 +261,8 @@ const AppContent: React.FC = () => {
 
   return (
     <Sidebar
-      tituloSistema={SISTEMA_CONFIG.tituloComVersao}
-      subtituloSistema={SISTEMA_CONFIG.subtitulo}
+      tituloSistema={sistema.tituloComVersao}
+      subtituloSistema={sistema.subtitulo}
       itensMenu={ITENS_MENU_SAFA}
       subItensConfig={SUBITENS_CONFIG_SAFA}
       rotaAtiva={rotaAtiva}
@@ -273,7 +274,7 @@ const AppContent: React.FC = () => {
         titulo={infoRota.titulo}
         descricao={infoRota.descricao}
         perfil={usuarioTipado?.tipo}
-        versao={SISTEMA_CONFIG.versaoFormatada}
+        versao={sistema.versaoFormatada}
         menuExpandido={menuExpandido}
       />
 
@@ -420,9 +421,11 @@ const AppContent: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <ToastProvider>
-      <AuthProvider>
-        <AppContent />
-      </AuthProvider>
+      <SistemaProvider>
+        <AuthProvider>
+          <AppContent />
+        </AuthProvider>
+      </SistemaProvider>
     </ToastProvider>
   );
 };
